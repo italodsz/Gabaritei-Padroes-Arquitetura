@@ -1,9 +1,10 @@
 """Recupera localmente os arquivos de imagem já registrados na base do Gabaritei."""
+
 import argparse
-from collections import defaultdict
 import json
-from pathlib import Path
 import re
+from collections import defaultdict
+from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from urllib.error import URLError
@@ -16,8 +17,14 @@ from .common import ROOT
 from .media import imagem
 
 PONTOS = {"candido-ai/enem-ocr", "maritaca-ai/enem"}
-HOSTS = {"enem.dev", "raw.githubusercontent.com", "github.com", "huggingface.co",
-         "codeload.github.com", "datasets-server.huggingface.co"}
+HOSTS = {
+    "enem.dev",
+    "raw.githubusercontent.com",
+    "github.com",
+    "huggingface.co",
+    "codeload.github.com",
+    "datasets-server.huggingface.co",
+}
 ENEM_ZIP = "https://codeload.github.com/yunger7/enem-api/zip/refs/heads/main"
 
 
@@ -115,7 +122,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destino", type=Path, default=ROOT / "Dataset/base_trabalho/media")
     parser.add_argument("--relatorio", type=Path, default=ROOT / "backend/dados/relatorio-imagens.json")
-    parser.add_argument("--somente-enem-api", action="store_true", help="Executa só as origens enem-api e enem.dev.")
+    parser.add_argument(
+        "--somente-enem-api", action="store_true", help="Executa só as origens enem-api e enem.dev."
+    )
     args = parser.parse_args()
     args.destino.mkdir(parents=True, exist_ok=True)
     acervo = Acervo(mostrar_imagens=False)
@@ -155,7 +164,10 @@ def main():
 
     if not args.somente_enem_api:
         with TemporaryDirectory() as temp:
-            for fonte, extrair in (("candido-ai/enem-ocr", candido), ("maritaca-ai/enem:original_url", maritaca)):
+            for fonte, extrair in (
+                ("candido-ai/enem-ocr", candido),
+                ("maritaca-ai/enem:original_url", maritaca),
+            ):
                 pedidos = defaultdict(list)
                 for nome, img in pendentes.items():
                     if not existe(img):
@@ -171,7 +183,11 @@ def main():
                         if isinstance(dados, str):
                             motivo = baixar(img, [dados], args.destino)
                         else:
-                            motivo = None if salvar(img, dados, args.destino) else "SHA-256 ou tamanho diferente da base"
+                            motivo = (
+                                None
+                                if salvar(img, dados, args.destino)
+                                else "SHA-256 ou tamanho diferente da base"
+                            )
                         if motivo:
                             problemas[img.nome].append(motivo)
                 except (ImportError, URLError, OSError, ValueError, KeyError) as erro:
@@ -184,9 +200,18 @@ def main():
     for nome, img in imagens.items():
         if not existe(img):
             fontes_locais = sorted({o["source"] for _, o in origens[nome]})
-            motivo = ("recorte do PDF oficial precisa do arquivo original"
-                      if fontes_locais == ["PDF oficial INEP (recorte)"] else "arquivo não obtido das fontes consultadas")
-            faltantes.append(dict(arquivo=nome, fontes=fontes_locais, motivos=list(dict.fromkeys(problemas[nome])) or [motivo]))
+            motivo = (
+                "recorte do PDF oficial precisa do arquivo original"
+                if fontes_locais == ["PDF oficial INEP (recorte)"]
+                else "arquivo não obtido das fontes consultadas"
+            )
+            faltantes.append(
+                dict(
+                    arquivo=nome,
+                    fontes=fontes_locais,
+                    motivos=list(dict.fromkeys(problemas[nome])) or [motivo],
+                )
+            )
     resultado = dict(esperadas=len(imagens), verificadas=len(imagens) - len(faltantes), faltantes=faltantes)
     args.relatorio.parent.mkdir(parents=True, exist_ok=True)
     args.relatorio.write_text(json.dumps(resultado, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

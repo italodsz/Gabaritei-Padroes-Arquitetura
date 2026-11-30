@@ -15,8 +15,10 @@ def test_migracoes_idempotentes_e_chaves_estrangeiras():
 
 
 def test_senha_usa_o_formato_legado():
-    hash_node = ("scrypt$16384$8$1$DhPAOttlXe8oKgmDOuS9xg==$"
-                 "J7V8HbtYNXfeVcvi29OTZ6ognl4zwU2YcSH+sMu3BLyf1xoHhRPMDGJoknq5d5BsB8TIkgt743FiCSWE/iOTeQ==")
+    hash_node = (
+        "scrypt$16384$8$1$DhPAOttlXe8oKgmDOuS9xg==$"
+        "J7V8HbtYNXfeVcvi29OTZ6ognl4zwU2YcSH+sMu3BLyf1xoHhRPMDGJoknq5d5BsB8TIkgt743FiCSWE/iOTeQ=="
+    )
     assert conferir_senha("senha de teste", hash_node)
     assert not conferir_senha("outra senha", hash_node)
     atual = hash_senha("senha de teste")

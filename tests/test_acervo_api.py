@@ -12,7 +12,9 @@ def test_bootstrap_igual_ao_node():
         imagens = [q.pop("images") for q in recebido["questions"]]
         # Bootstrap anterior à migração, conferido contra o servidor Node.
         canonico = json.dumps(recebido, sort_keys=True, separators=(",", ":")).encode()
-        assert sha256(canonico).hexdigest() == "cc32f1a8ca0867796563b19254bafbd3d5e7250731d55e146c35ae830a7df3fe"
+        assert (
+            sha256(canonico).hexdigest() == "cc32f1a8ca0867796563b19254bafbd3d5e7250731d55e146c35ae830a7df3fe"
+        )
         primeira = next(img for lista in imagens for img in lista)
         resposta = cliente.get(primeira["src"])
         assert resposta.status_code == 200
@@ -20,7 +22,9 @@ def test_bootstrap_igual_ao_node():
         assert sha256(resposta.content).hexdigest() in primeira["src"]
         assert cliente.get("/media/arquivo-desconhecido.png").status_code == 404
         assert cliente.get("/api/health").json() == {
-            "status": "ok", **recebido["info"], "database": "sqlite",
+            "status": "ok",
+            **recebido["info"],
+            "database": "sqlite",
         }
 
 
@@ -29,7 +33,8 @@ def test_consulta_e_sugestoes():
         acervo = cliente.app.state.acervo
         filtradas = [q for q in acervo.questions if q["sourceArea"] == "MT" and q["year"] == 2023]
         assert cliente.get("/api/questoes?area=MT&ano=2023&inicio=2&limite=3").json() == {
-            "total": len(filtradas), "questions": filtradas[2:5],
+            "total": len(filtradas),
+            "questions": filtradas[2:5],
         }
         assert cliente.get("/api/questoes?limite=101").status_code == 400
         bloqueada = next(i for i in acervo.ids if i not in acervo.by_id)
@@ -37,7 +42,10 @@ def test_consulta_e_sugestoes():
         referencia = next(q["id"] for q in filtradas if len(acervo.catalogo["recomendacoes"][q["id"]]) >= 3)
         primeiro, segundo, terceiro, *_ = acervo.catalogo["recomendacoes"][referencia]
         caminho = f"/api/questoes/{referencia}/recomendacoes"
-        assert cliente.post(caminho, json={"exclude": [primeiro], "limit": 2}).json()["ids"] == [segundo, terceiro]
+        assert cliente.post(caminho, json={"exclude": [primeiro], "limit": 2}).json()["ids"] == [
+            segundo,
+            terceiro,
+        ]
         assert cliente.post(caminho, json={}, headers={"Origin": "https://example.org"}).status_code == 403
 
 

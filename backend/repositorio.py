@@ -1,10 +1,11 @@
 """Sincronização dos dados do aluno no esquema SQLite compartilhado com Node."""
+
+import json
+import re
 from collections import defaultdict
 from datetime import datetime, timezone
 from html import escape
 from html.parser import HTMLParser
-import json
-import re
 
 from .common import ApiError, finite
 from .db import transacao
@@ -15,8 +16,13 @@ LISTAS_ESTUDO = {
     "reviewMarks": ("marca_revisao", "questao_id"),
     "celebratedAchievements": ("conquista_celebrada", "conquista_id"),
 }
-PERFIL = {"name": ("nome", 80), "nickname": ("apelido", 40), "school": ("escola", 120),
-          "city": ("cidade", 80), "bio": ("bio", 500)}
+PERFIL = {
+    "name": ("nome", 80),
+    "nickname": ("apelido", 40),
+    "school": ("escola", 120),
+    "city": ("cidade", 80),
+    "bio": ("bio", 500),
+}
 
 
 def agora():
@@ -123,10 +129,17 @@ def _atividades(dados):
         dados_json = _json(a)
         if len(dados_json) > 50_000:
             raise ApiError(413, "Atividade muito grande.")
-        linhas.append((_texto(a.get("id"), 80, "id"), _texto(a.get("title"), 300, "title"),
-                       _texto(a.get("area"), 40, "area"), _texto(a.get("createdAt"), 40, "createdAt", opcional=True),
-                       _texto(a.get("updatedAt"), 40, "updatedAt", opcional=True), dados_json))
-    _unicos([l[0] for l in linhas], "Atividades com id repetido.")
+        linhas.append(
+            (
+                _texto(a.get("id"), 80, "id"),
+                _texto(a.get("title"), 300, "title"),
+                _texto(a.get("area"), 40, "area"),
+                _texto(a.get("createdAt"), 40, "createdAt", opcional=True),
+                _texto(a.get("updatedAt"), 40, "updatedAt", opcional=True),
+                dados_json,
+            )
+        )
+    _unicos([linha[0] for linha in linhas], "Atividades com id repetido.")
     return linhas
 
 
@@ -144,11 +157,19 @@ def _notas(dados):
             rid = ref.get("id")
             if isinstance(rid, bool):
                 rid = str(rid).lower()
-            linhas.append((id_, tipo, None, _texto(ref.get("kind"), 40, "ref.kind"),
-                           _texto("" if rid is None else str(rid), 120, "ref.id"), _json(_extra(b, "id", "type", "ref"))))
+            linhas.append(
+                (
+                    id_,
+                    tipo,
+                    None,
+                    _texto(ref.get("kind"), 40, "ref.kind"),
+                    _texto("" if rid is None else str(rid), 120, "ref.id"),
+                    _json(_extra(b, "id", "type", "ref")),
+                )
+            )
         else:
             raise ApiError(400, "Tipo de bloco desconhecido.")
-    _unicos([l[0] for l in linhas], "Blocos com id repetido.")
+    _unicos([linha[0] for linha in linhas], "Blocos com id repetido.")
     return linhas
 
 
@@ -176,12 +197,20 @@ def _respostas(dados, pratica, nome):
         if alt is not None and alt not in ("A", "B", "C", "D", "E"):
             raise ApiError(400, f"Alternativa inválida em {nome}.")
         campos = ["questionId", "selected", "answeredAt", "timeSpentMs"]
-        base = (id_, alt, _texto(a.get("answeredAt"), 40, "answeredAt", opcional=True),
-                _int(a.get("timeSpentMs", 0) if a.get("timeSpentMs") is not None else 0, "timeSpentMs"))
+        base = (
+            id_,
+            alt,
+            _texto(a.get("answeredAt"), 40, "answeredAt", opcional=True),
+            _int(a.get("timeSpentMs", 0) if a.get("timeSpentMs") is not None else 0, "timeSpentMs"),
+        )
         if pratica:
             campos.extend(("confirmed", "correct"))
-            base = (*base[:2], int(bool(a.get("confirmed"))),
-                    int(bool(a["correct"])) if a.get("correct") is not None else None, *base[2:])
+            base = (
+                *base[:2],
+                int(bool(a.get("confirmed"))),
+                int(bool(a["correct"])) if a.get("correct") is not None else None,
+                *base[2:],
+            )
         yield (*base, _json(_extra(a, *campos)))
 
 
@@ -193,24 +222,53 @@ def _sessao(bruto, pratica):
     configuracao = s.get("filters" if pratica else "config")
     if not isinstance(s.get("clock"), dict) or not isinstance(configuracao, dict):
         raise ApiError(400, f"Item incompleto em {nome}.")
-    campos = ["id", "kind", "title", "status", "createdAt", "updatedAt", "completedAt", "questionIds",
-              "answers", "currentIndex", "clock", "cursorElapsedMs"]
+    campos = [
+        "id",
+        "kind",
+        "title",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "completedAt",
+        "questionIds",
+        "answers",
+        "currentIndex",
+        "clock",
+        "cursorElapsedMs",
+    ]
     id_ = _texto(s.get("id"), 80, "id")
-    base = (_texto(s.get("title"), 300, "title"), s["status"], _texto(s.get("createdAt"), 40, "createdAt"),
-            _texto(s.get("updatedAt"), 40, "updatedAt"), _texto(s.get("completedAt"), 40, "completedAt", opcional=True))
+    base = (
+        _texto(s.get("title"), 300, "title"),
+        s["status"],
+        _texto(s.get("createdAt"), 40, "createdAt"),
+        _texto(s.get("updatedAt"), 40, "updatedAt"),
+        _texto(s.get("completedAt"), 40, "completedAt", opcional=True),
+    )
     questoes = _json(_ids(s.get("questionIds"), 3000, "questionIds"))
     indice, cursor = (_int(0 if s.get(k) is None else s[k], k) for k in ("currentIndex", "cursorElapsedMs"))
     tempo = (indice, _json(s["clock"]), cursor)
     if pratica:
         campos.extend(("mode", "filters", "timerVisible"))
-        valores = (_texto(s.get("mode"), 30, "mode"), *base, _json(configuracao), questoes, *tempo,
-                   int(s.get("timerVisible") is not False))
+        valores = (
+            _texto(s.get("mode"), 30, "mode"),
+            *base,
+            _json(configuracao),
+            questoes,
+            *tempo,
+            int(s.get("timerVisible") is not False),
+        )
     else:
         campos.extend(("finishReason", "config", "sections", "marked", "timerHidden"))
-        valores = (*base, _texto(s.get("finishReason"), 20, "finishReason", opcional=True),
-                   _json(configuracao), questoes, _json(_lista([] if s.get("sections") is None else s["sections"], 20, "sections")),
-                   _json(_ids([] if s.get("marked") is None else s["marked"], 3000, "marked")),
-                   *tempo, int(bool(s.get("timerHidden"))))
+        valores = (
+            *base,
+            _texto(s.get("finishReason"), 20, "finishReason", opcional=True),
+            _json(configuracao),
+            questoes,
+            _json(_lista([] if s.get("sections") is None else s["sections"], 20, "sections")),
+            _json(_ids([] if s.get("marked") is None else s["marked"], 3000, "marked")),
+            *tempo,
+            int(bool(s.get("timerHidden"))),
+        )
     return id_, (*valores, _json(_extra(s, *campos))), list(_respostas(s.get("answers"), pratica, nome))
 
 
@@ -220,8 +278,10 @@ def _estudos(dados):
     onboarding = _obj(d.get("onboarding"), "Preferências ausentes.")
     preferencias = _obj(d.get("study"), "Preferências ausentes.")
     schema = _int(1 if d.get("schemaVersion") is None else d["schemaVersion"], "schemaVersion", 10_000)
-    perfil = [_texto(p.get(k) if k == "name" else ("" if p.get(k) is None else p[k]), limite, f"profile.{k}")
-              for k, (_, limite) in PERFIL.items()]
+    perfil = [
+        _texto(p.get(k) if k == "name" else ("" if p.get(k) is None else p[k]), limite, f"profile.{k}")
+        for k, (_, limite) in PERFIL.items()
+    ]
     perfil[0] = perfil[0].strip() or "Estudante"
     sessoes = [_sessao(s, True) for s in _lista(d.get("practiceSessions"), 3000, "practiceSessions")]
     simulados = [_sessao(s, False) for s in _lista(d.get("simulations"), 500, "simulations")]
@@ -232,38 +292,94 @@ def _estudos(dados):
     metas = []
     for bruto in _lista(d.get("goals"), 20, "goals"):
         g = _obj(bruto, "Meta inválida.")
-        metas.append((_texto(g.get("kind"), 40, "goal.kind"),
-                      g["target"] if finite(g.get("target")) else 0, int(bool(g.get("enabled")))))
+        metas.append(
+            (
+                _texto(g.get("kind"), 40, "goal.kind"),
+                g["target"] if finite(g.get("target")) else 0,
+                int(bool(g.get("enabled"))),
+            )
+        )
     _unicos([m[0] for m in metas], "Metas repetidas.")
-    extra = _extra(d, "schemaVersion", "profile", "onboarding", "study", "practiceSessions", "simulations",
-                   "goals", *LISTAS_ESTUDO)
-    return perfil, (schema, _json(onboarding), _json(preferencias), _json(extra)), sessoes, simulados, listas, metas
+    extra = _extra(
+        d,
+        "schemaVersion",
+        "profile",
+        "onboarding",
+        "study",
+        "practiceSessions",
+        "simulations",
+        "goals",
+        *LISTAS_ESTUDO,
+    )
+    return (
+        perfil,
+        (schema, _json(onboarding), _json(preferencias), _json(extra)),
+        sessoes,
+        simulados,
+        listas,
+        metas,
+    )
 
 
 def _ler_sessoes(cx, uid, pratica):
-    tabela, tabela_resp, chave = ("sessao_pratica", "resposta_pratica", "sessao_id") if pratica else (
-        "simulado", "resposta_simulado", "simulado_id")
+    tabela, tabela_resp, chave = (
+        ("sessao_pratica", "resposta_pratica", "sessao_id")
+        if pratica
+        else ("simulado", "resposta_simulado", "simulado_id")
+    )
     respostas = defaultdict(dict)
     sql = f"SELECT * FROM {tabela_resp} WHERE {chave} IN (SELECT id FROM {tabela} WHERE usuario_id=?) ORDER BY rowid"
     for a in cx.exec_driver_sql(sql, (uid,)).mappings():
         questao = a["questao_id"]
-        resposta = {**json.loads(a["extra"]), "questionId": questao, "selected": a["selecionada"],
-                    "answeredAt": a["respondida_em"], "timeSpentMs": a["tempo_ms"]}
+        resposta = {
+            **json.loads(a["extra"]),
+            "questionId": questao,
+            "selected": a["selecionada"],
+            "answeredAt": a["respondida_em"],
+            "timeSpentMs": a["tempo_ms"],
+        }
         if pratica:
-            resposta.update(confirmed=bool(a["confirmada"]), correct=None if a["correta"] is None else bool(a["correta"]))
+            resposta.update(
+                confirmed=bool(a["confirmada"]), correct=None if a["correta"] is None else bool(a["correta"])
+            )
         respostas[a[chave]][questao] = resposta
     sessoes = []
-    for s in cx.exec_driver_sql(f"SELECT * FROM {tabela} WHERE usuario_id=? ORDER BY ordem", (uid,)).mappings():
-        sessao = {**json.loads(s["extra"]), "id": s["id"], "title": s["titulo"], "status": s["status"],
-                  "questionIds": json.loads(s["questoes"]), "answers": respostas[s["id"]],
-                  "currentIndex": s["indice_atual"], "clock": json.loads(s["relogio"]), "cursorElapsedMs": s["cursor_ms"]}
+    for s in cx.exec_driver_sql(
+        f"SELECT * FROM {tabela} WHERE usuario_id=? ORDER BY ordem", (uid,)
+    ).mappings():
+        sessao = {
+            **json.loads(s["extra"]),
+            "id": s["id"],
+            "title": s["titulo"],
+            "status": s["status"],
+            "questionIds": json.loads(s["questoes"]),
+            "answers": respostas[s["id"]],
+            "currentIndex": s["indice_atual"],
+            "clock": json.loads(s["relogio"]),
+            "cursorElapsedMs": s["cursor_ms"],
+        }
         if pratica:
-            sessao.update(kind="practice", mode=s["modo"], filters=json.loads(s["filtros"]), createdAt=s["criada_em"],
-                          updatedAt=s["atualizada_em"], completedAt=s["concluida_em"], timerVisible=bool(s["cronometro_visivel"]))
+            sessao.update(
+                kind="practice",
+                mode=s["modo"],
+                filters=json.loads(s["filtros"]),
+                createdAt=s["criada_em"],
+                updatedAt=s["atualizada_em"],
+                completedAt=s["concluida_em"],
+                timerVisible=bool(s["cronometro_visivel"]),
+            )
         else:
-            sessao.update(kind="simulation", config=json.loads(s["configuracao"]), sections=json.loads(s["secoes"]),
-                          marked=json.loads(s["marcadas"]), createdAt=s["criado_em"], updatedAt=s["atualizado_em"],
-                          completedAt=s["concluido_em"], finishReason=s["motivo_fim"], timerHidden=bool(s["cronometro_oculto"]))
+            sessao.update(
+                kind="simulation",
+                config=json.loads(s["configuracao"]),
+                sections=json.loads(s["secoes"]),
+                marked=json.loads(s["marcadas"]),
+                createdAt=s["criado_em"],
+                updatedAt=s["atualizado_em"],
+                completedAt=s["concluido_em"],
+                finishReason=s["motivo_fim"],
+                timerHidden=bool(s["cronometro_oculto"]),
+            )
         sessoes.append(sessao)
     return sessoes
 
@@ -275,42 +391,63 @@ def _ler_estudos(cx, uid):
     u = cx.exec_driver_sql("SELECT * FROM usuario WHERE id=?", (uid,)).mappings().one()
     perfil = {k: u[col] for k, (col, _) in PERFIL.items()}
     perfil.update(id=uid, kind="registered", email=u["email"], createdAt=u["criado_em"])
-    dados = {**json.loads(ce["extra"]), "schemaVersion": ce["schema_version"], "profile": perfil,
-             "onboarding": json.loads(ce["onboarding"]), "study": json.loads(ce["preferencias"]),
-             "practiceSessions": _ler_sessoes(cx, uid, True), "simulations": _ler_sessoes(cx, uid, False),
-             "goals": [dict(kind=k, target=v, enabled=bool(a)) for k, v, a in
-                       cx.exec_driver_sql("SELECT tipo,alvo,ativa FROM meta WHERE usuario_id=? ORDER BY ordem", (uid,))]}
+    dados = {
+        **json.loads(ce["extra"]),
+        "schemaVersion": ce["schema_version"],
+        "profile": perfil,
+        "onboarding": json.loads(ce["onboarding"]),
+        "study": json.loads(ce["preferencias"]),
+        "practiceSessions": _ler_sessoes(cx, uid, True),
+        "simulations": _ler_sessoes(cx, uid, False),
+        "goals": [
+            dict(kind=k, target=v, enabled=bool(a))
+            for k, v, a in cx.exec_driver_sql(
+                "SELECT tipo,alvo,ativa FROM meta WHERE usuario_id=? ORDER BY ordem", (uid,)
+            )
+        ],
+    }
     for chave, (tabela, coluna) in LISTAS_ESTUDO.items():
-        dados[chave] = list(cx.exec_driver_sql(
-            f"SELECT {coluna} FROM {tabela} WHERE usuario_id=? ORDER BY ordem", (uid,),
-        ).scalars())
+        dados[chave] = list(
+            cx.exec_driver_sql(
+                f"SELECT {coluna} FROM {tabela} WHERE usuario_id=? ORDER BY ordem",
+                (uid,),
+            ).scalars()
+        )
     return dados
 
 
 def _inserir_sessoes(cx, uid, sessoes, pratica):
     tabela, tabela_resp, item, colunas, cols_resp = (
-        ("sessao_pratica", "resposta_pratica", "prática", 16, 8) if pratica else
-        ("simulado", "resposta_simulado", "simulado", 18, 6)
+        ("sessao_pratica", "resposta_pratica", "prática", 16, 8)
+        if pratica
+        else ("simulado", "resposta_simulado", "simulado", 18, 6)
     )
     for ordem, (id_, valores, respostas) in enumerate(sessoes):
         if cx.exec_driver_sql(f"SELECT 1 FROM {tabela} WHERE id=?", (id_,)).first():
             raise ApiError(409, f"Identificador de {item} já usado.")
-        cx.exec_driver_sql(f"INSERT INTO {tabela} VALUES ({','.join('?' * colunas)})", (id_, uid, ordem, *valores))
+        cx.exec_driver_sql(
+            f"INSERT INTO {tabela} VALUES ({','.join('?' * colunas)})", (id_, uid, ordem, *valores)
+        )
         if respostas:
-            cx.exec_driver_sql(f"INSERT INTO {tabela_resp} VALUES ({','.join('?' * cols_resp)})",
-                               [(id_, *r) for r in respostas])
+            cx.exec_driver_sql(
+                f"INSERT INTO {tabela_resp} VALUES ({','.join('?' * cols_resp)})",
+                [(id_, *r) for r in respostas],
+            )
 
 
 def _salvar_estudos(cx, uid, dados):
     perfil, conta, sessoes, simulados, listas, metas = dados
     if not cx.exec_driver_sql("SELECT 1 FROM conta_estudos WHERE usuario_id=?", (uid,)).first():
         perfil[0] = cx.exec_driver_sql("SELECT nome FROM usuario WHERE id=?", (uid,)).scalar_one()
-    cx.exec_driver_sql("UPDATE usuario SET nome=?,apelido=?,escola=?,cidade=?,bio=?,atualizado_em=? WHERE id=?",
-                       (*perfil, agora(), uid))
+    cx.exec_driver_sql(
+        "UPDATE usuario SET nome=?,apelido=?,escola=?,cidade=?,bio=?,atualizado_em=? WHERE id=?",
+        (*perfil, agora(), uid),
+    )
     cx.exec_driver_sql(
         """INSERT INTO conta_estudos VALUES (?,?,?,?,?) ON CONFLICT(usuario_id) DO UPDATE
            SET schema_version=excluded.schema_version,onboarding=excluded.onboarding,
-               preferencias=excluded.preferencias,extra=excluded.extra""", (uid, *conta),
+               preferencias=excluded.preferencias,extra=excluded.extra""",
+        (uid, *conta),
     )
     colunas = [tabela for tabela, _ in LISTAS_ESTUDO.values()]
     for tabela in ("sessao_pratica", "simulado", "meta", *colunas):
@@ -319,7 +456,9 @@ def _salvar_estudos(cx, uid, dados):
     _inserir_sessoes(cx, uid, simulados, False)
     for chave, (tabela, _) in LISTAS_ESTUDO.items():
         if listas[chave]:
-            cx.exec_driver_sql(f"INSERT INTO {tabela} VALUES (?,?,?)", [(uid, id_, i) for i, id_ in enumerate(listas[chave])])
+            cx.exec_driver_sql(
+                f"INSERT INTO {tabela} VALUES (?,?,?)", [(uid, id_, i) for i, id_ in enumerate(listas[chave])]
+            )
     if metas:
         cx.exec_driver_sql("INSERT INTO meta VALUES (?,?,?,?,?)", [(uid, *m, i) for i, m in enumerate(metas)])
 
@@ -330,22 +469,33 @@ class Repositorio:
 
     @staticmethod
     def _rev(cx, uid, bloco):
-        return cx.exec_driver_sql("SELECT revisao FROM estado_usuario WHERE usuario_id=? AND chave=?",
-                                  (uid, bloco)).scalar() or 0
+        return (
+            cx.exec_driver_sql(
+                "SELECT revisao FROM estado_usuario WHERE usuario_id=? AND chave=?", (uid, bloco)
+            ).scalar()
+            or 0
+        )
 
     def _obter(self, cx, uid, bloco):
         revisao = self._rev(cx, uid, bloco)
         if bloco == "estudos":
             dados = _ler_estudos(cx, uid)
         elif bloco == "plano":
-            atividades = [json.loads(linha) for linha in cx.exec_driver_sql(
-                "SELECT dados FROM atividade_plano WHERE usuario_id=? ORDER BY ordem", (uid,),
-            ).scalars()]
+            atividades = [
+                json.loads(linha)
+                for linha in cx.exec_driver_sql(
+                    "SELECT dados FROM atividade_plano WHERE usuario_id=? ORDER BY ordem",
+                    (uid,),
+                ).scalars()
+            ]
             dados = {"activities": atividades} if revisao or atividades else None
         else:
-            notas = _ler_notas(cx.exec_driver_sql(
-                "SELECT * FROM nota_bloco WHERE usuario_id=? ORDER BY ordem", (uid,),
-            ).mappings())
+            notas = _ler_notas(
+                cx.exec_driver_sql(
+                    "SELECT * FROM nota_bloco WHERE usuario_id=? ORDER BY ordem",
+                    (uid,),
+                ).mappings()
+            )
             dados = {"blocks": notas} if revisao or notas else None
         return {"revisao": revisao, "data": dados}
 
@@ -362,19 +512,25 @@ class Repositorio:
         with transacao(self.banco) as cx:
             atual = self._rev(cx, uid, bloco)
             if base is not None and base != atual:
-                raise ApiError(409, "Seus dados foram alterados em outra aba ou dispositivo. Recarregue para continuar.",
-                               revisao=atual)
+                raise ApiError(
+                    409,
+                    "Seus dados foram alterados em outra aba ou dispositivo. Recarregue para continuar.",
+                    revisao=atual,
+                )
             if bloco == "estudos":
                 _salvar_estudos(cx, uid, dados)
             else:
                 tabela = "atividade_plano" if bloco == "plano" else "nota_bloco"
                 cx.exec_driver_sql(f"DELETE FROM {tabela} WHERE usuario_id=?", (uid,))
                 if dados:
-                    cx.exec_driver_sql(f"INSERT INTO {tabela} VALUES (?,?,?,?,?,?,?,?)",
-                                       [(id_, uid, i, *resto) for i, (id_, *resto) in enumerate(dados)])
+                    cx.exec_driver_sql(
+                        f"INSERT INTO {tabela} VALUES (?,?,?,?,?,?,?,?)",
+                        [(id_, uid, i, *resto) for i, (id_, *resto) in enumerate(dados)],
+                    )
             nova = atual + 1
             cx.exec_driver_sql(
                 """INSERT INTO estado_usuario VALUES (?,?,?,?) ON CONFLICT(usuario_id,chave) DO UPDATE
-                   SET revisao=excluded.revisao,atualizado_em=excluded.atualizado_em""", (uid, bloco, nova, agora()),
+                   SET revisao=excluded.revisao,atualizado_em=excluded.atualizado_em""",
+                (uid, bloco, nova, agora()),
             )
         return {"revisao": nova}

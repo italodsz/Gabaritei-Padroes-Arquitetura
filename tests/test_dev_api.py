@@ -2,7 +2,6 @@ from fastapi.testclient import TestClient
 
 from backend.app import criar_app
 
-
 DEV = {"nome": "Dev", "email": "dev@example.org", "senha": "senha-de-teste"}
 
 
@@ -39,6 +38,8 @@ def test_laboratorio_com_os_indices_reais(tmp_path, monkeypatch):
         assert resultado.status_code == 200
         diagnostico = resultado.json()
         assert diagnostico["gallery"] == "train" and len(diagnostico["results"]) == 4
-        assert all(abs(r["score"] - sum(c["contribution"] for c in r["components"].values())) < 1e-12
-                   for r in diagnostico["results"])
+        assert all(
+            abs(r["score"] - sum(c["contribution"] for c in r["components"].values())) < 1e-12
+            for r in diagnostico["results"]
+        )
         assert cliente.get("/api/dev/resumo").json()["worker"]["state"] == "pronto"

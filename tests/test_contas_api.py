@@ -54,7 +54,15 @@ def test_conta_plano_notas_e_revogacao(tmp_path):
         sessao_original = cliente.cookies.get("gabaritei_sessao")
         plano = {"activities": [{"id": "a", "title": "Revisão", "area": "MT", "done": True}]}
         assert cliente.put("/api/eu/plano", json={"data": plano}).json() == {"revisao": 1}
-        notas = {"blocks": [{"id": "n", "type": "text", "html": '<b title="todos">Olá</b><span style="color: #123">!</span>'}]}
+        notas = {
+            "blocks": [
+                {
+                    "id": "n",
+                    "type": "text",
+                    "html": '<b title="todos">Olá</b><span style="color: #123">!</span>',
+                }
+            ]
+        }
         assert cliente.put("/api/eu/notas", json={"data": notas}).status_code == 200
         exportado = cliente.get("/api/eu/exportar").json()
         assert exportado["plano"] == plano
@@ -62,7 +70,9 @@ def test_conta_plano_notas_e_revogacao(tmp_path):
         troca = cliente.post("/api/eu/senha", json={"atual": cadastro["senha"], "nova": "nova-senha"})
         assert troca.status_code == 200
         assert cliente.get("/api/eu").json()["usuario"]["id"] == registro.json()["usuario"]["id"]
-        assert cliente.get("/api/eu", headers={"Cookie": f"gabaritei_sessao={sessao_original}"}).json() == {"usuario": None}
+        assert cliente.get("/api/eu", headers={"Cookie": f"gabaritei_sessao={sessao_original}"}).json() == {
+            "usuario": None
+        }
         assert cliente.request("DELETE", "/api/eu", json={"senha": "nova-senha"}).status_code == 200
         assert cliente.get("/api/eu").json()["usuario"] is None
         with cliente.app.state.contas.banco.connect() as cx:
