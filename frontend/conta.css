@@ -1,0 +1,8 @@
+.account-who{display:grid;gap:1px;padding:8px 0 6px}.account-who strong{font-size:13px}.account-who span{font-size:11px;color:#6f7a68;overflow-wrap:anywhere}
+.account-form{display:grid;gap:14px;margin-top:6px}
+.account-form label{display:grid;gap:6px;font-size:12px;font-weight:600;color:#4b5547}
+.account-form input{font:inherit;font-size:14px;padding:11px 13px;border:1.5px solid #cfd6c9;border-radius:12px;background:#fff;color:var(--ink,#1b201b)}
+.account-form input:focus-visible{outline:3px solid #2856b6;outline-offset:1px;border-color:#2856b6}
+.account-error{min-height:1.2em;margin:0;font-size:12px;color:#a43a1c}
+.account-switch{margin:16px 0 0;font-size:12px;color:#6f7a68;text-align:center}
+.account-link{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#2856b6;cursor:pointer;text-decoration:underline}

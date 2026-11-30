@@ -1,0 +1,8 @@
+{
+  "name": "gabaritei-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node server.mjs", "start": "node server.mjs", "build:engine": "node build-engine.mjs", "build:theme": "node build-theme.mjs", "test:learning": "node learning-checks.mjs" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

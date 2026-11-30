@@ -1,0 +1,12 @@
+{
+  "name": "gabaritei",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node frontend/server.mjs",
+    "dev": "node frontend/server.mjs",
+    "test": "node --test backend/*.test.mjs frontend/learning-checks.mjs",
+    "build:engine": "npm --prefix frontend run build:engine"
+  }
+}

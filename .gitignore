@@ -1,0 +1,18 @@
+node_modules/
+.venv/
+.claude/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+recomendador/rrf-tfidf-minilm-J/indice/qwen/*__sem_instrucao.npy
+
+# Imagens verificadas das questões são versionadas para publicação no Railway.
+
+# Banco de dados local
+backend/dados/
+*.db
+*.db-wal
+*.db-shm

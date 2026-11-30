@@ -1,0 +1,195 @@
+/* Perfil (ProfilePage.tsx + GoalsCard.tsx), classes Tailwind traduzidas. */
+:root {
+  --lg-medal-bronze-from: #e6a985; --lg-medal-bronze-to: #b76e4c; --lg-medal-bronze-ring: #f3cdb7;
+  --lg-medal-prata-from: #e7ebe8; --lg-medal-prata-to: #9aa6a0; --lg-medal-prata-ring: #f6f8f7;
+  --lg-medal-ouro-from: #f2d27a; --lg-medal-ouro-to: #c99a2e; --lg-medal-ouro-ring: #fae7b0;
+}
+.pf-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+.pf-span-12 { grid-column: span 12; }
+.pf-span-5 { grid-column: span 5; }
+.pf-span-7 { grid-column: span 7; }
+.pf-hero-card { overflow: hidden; }
+.pf-hero { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; }
+.pf-avatar { width: 104px; height: 104px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; background: var(--lg-gold); color: var(--lg-on-gold); font-family: var(--display); font-weight: 700; font-size: 40px; box-shadow: 0 0 0 4px var(--lg-ink-line); }
+.pf-id { min-width: 260px; flex: 1; }
+.pf-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pf-name h1 { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -.025em; color: var(--lg-on-ink); white-space: normal; overflow-wrap: anywhere; }
+.pf-sub { margin-top: 4px; color: var(--lg-on-ink-muted); }
+.pf-meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--lg-on-ink-muted); }
+.pf-meta span { display: flex; align-items: center; gap: 6px; }
+.pf-meta svg.hi { --hi-size: 16px; }
+.pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pf-stats > div { border-radius: 16px; background: var(--lg-ink-raised); padding: 12px 16px; box-shadow: inset 0 0 0 1px var(--lg-ink-line); }
+.pf-stats svg.hi { --hi-size: 16px; color: var(--lg-gold); }
+.pf-stats p { margin-top: 6px; font-family: var(--display); font-size: 24px; font-weight: 700; color: var(--lg-on-ink); font-variant-numeric: tabular-nums; }
+.pf-stats small { font-size: 12px; color: var(--lg-on-ink-muted); }
+
+/* Formulário (Field / Input / Textarea) */
+.pf-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pf-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.pf-fields .pf-field { margin-bottom: 0; }
+#pf-form > .pf-field { margin-top: 16px; }
+.pf-field label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--lg-fg); }
+.pf-field label span { font-size: 12px; font-weight: 400; color: var(--lg-fg-subtle); }
+.pf-field input, .pf-field textarea { width: 100%; border-radius: 16px; border: 1px solid var(--lg-border); background: var(--lg-surface); font-size: 15px; color: var(--lg-fg); outline: none; transition: border-color .2s, box-shadow .2s; }
+.pf-field input { height: 48px; padding: 0 16px; }
+.pf-field textarea { min-height: 96px; resize: vertical; padding: 12px 16px; line-height: 1.6; }
+.pf-field input:hover, .pf-field textarea:hover { border-color: var(--lg-border-strong); }
+.pf-field input:focus, .pf-field textarea:focus { border-color: var(--lg-gold-strong); box-shadow: 0 0 0 4px var(--lg-gold-soft); }
+.pf-field input[aria-invalid="true"] { border-color: var(--lg-danger); }
+.pf-error { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; font-weight: 500; color: var(--lg-danger); }
+.pf-error svg.hi { --hi-size: 14px; flex-shrink: 0; }
+.pf-hint { font-size: 12px; color: var(--lg-fg-subtle); }
+.pf-actions { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+/* Conquistas */
+.pf-ach-bar { margin-bottom: 24px; }
+.pf-ach { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pf-ach-item { display: flex; flex-direction: column; align-items: center; padding: 16px; border-radius: 24px; border: 1px solid var(--lg-border); background: rgb(243 240 231 / .5); text-align: center; transition: background-color .2s, transform .3s cubic-bezier(.3, 1.2, .5, 1); }
+.pf-ach-item:hover { background: var(--lg-surface-2); transform: translateY(-4px); }
+.pf-ach-item.is-on { border-color: rgb(185 143 34 / .3); background: rgb(245 233 196 / .4); }
+.pf-ach-item.is-on:hover { background: rgb(245 233 196 / .7); }
+.pf-ach-title { margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.pf-ach-sub { margin-top: 4px; font-size: 11px; color: var(--lg-fg-subtle); font-variant-numeric: tabular-nums; }
+.pf-ach-prog { margin-top: 8px; width: 100%; }
+.pf-ach-prog .lg-progress { height: 4px; }
+.pf-empty { grid-column: 1 / -1; border-radius: 16px; background: var(--lg-surface-2); padding: 16px; font-size: 14px; color: var(--lg-fg-muted); }
+.pf-medal { position: relative; flex-shrink: 0; }
+.pf-medal svg { display: block; stroke: none; }
+.pf-medal.is-locked svg { opacity: .9; filter: grayscale(1); }
+.pf-medal-icon { position: absolute; left: 0; right: 0; bottom: 0; display: grid; place-items: center; color: var(--lg-ink); }
+.pf-medal.is-locked .pf-medal-icon { color: var(--lg-fg-subtle); }
+.pf-medal-icon svg.hi { --hi-size: var(--s); }
+.pf-medal-shine { position: absolute; left: 0; right: 0; overflow: hidden; border-radius: 50%; pointer-events: none; }
+.pf-medal-shine i { position: absolute; top: 0; left: -50%; height: 100%; width: 33%; transform: rotate(12deg); background: rgb(255 255 255 / .5); filter: blur(2px); animation: pf-shine 1.1s .5s ease-in-out both; }
+@keyframes pf-shine { from { translate: -120% 0; } to { translate: 420% 0; } }
+
+/* Detalhe e modal de metas */
+.pf-modal { position: relative; max-width: 420px; }
+.pf-close { position: absolute; top: 12px; right: 12px; }
+.pf-detail { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pf-detail .lg-badge { margin-top: 16px; }
+.pf-detail h2 { margin-top: 12px; }
+.pf-detail-desc { margin-top: 8px; font-size: 14px; color: var(--lg-fg-muted); }
+.pf-rule { margin-top: 20px; width: 100%; border-radius: 16px; background: var(--lg-surface-2); padding: 16px; text-align: left; font-size: 14px; }
+.pf-rule p { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--lg-fg-subtle); }
+.pf-rule strong { display: block; margin: 4px 0 12px; font-weight: 600; }
+.pf-rule small { display: block; margin-top: 8px; font-size: 12px; color: var(--lg-fg-muted); }
+.pf-goals-modal { text-align: left; }
+.pf-goals-modal h2 { margin-top: 0; }
+.pf-goal-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.pf-goal-list li { padding: 16px 0; display: grid; gap: 12px; }
+.pf-goal-list li + li { border-top: 1px solid var(--lg-border); }
+.pf-step-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--lg-fg-muted); }
+.pf-stepper { display: inline-flex; align-items: center; gap: 4px; border-radius: 16px; border: 1px solid var(--lg-border); background: var(--lg-surface); padding: 4px; }
+.pf-stepper button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: transparent; font-size: 18px; font-weight: 600; color: var(--lg-fg-muted); }
+.pf-stepper button:hover:not(:disabled) { background: var(--lg-surface-2); color: var(--lg-fg); }
+.pf-stepper button:disabled { opacity: .3; }
+.pf-stepper span { min-width: 56px; overflow: hidden; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pf-stepper b { display: inline-block; }
+
+/* Metas */
+.pf-goals-card { margin-top: 24px; }
+.pf-goals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.pf-goal { display: flex; flex-direction: column; align-items: center; border-radius: 24px; background: rgb(243 240 231 / .7); padding: 16px; text-align: center; }
+.pf-ring { position: relative; width: 88px; height: 88px; display: grid; place-items: center; }
+.pf-ring > svg { position: absolute; inset: 0; stroke: none; }
+.pf-ring > span { position: relative; font-family: var(--display); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pf-goal-check { display: grid; color: var(--lg-sage-strong); font-style: normal; }
+.pf-goal-check svg.hi { --hi-size: 28px; }
+.pf-goal-title { margin-top: 12px; font-size: 14px; font-weight: 600; line-height: 1.25; }
+.pf-goal-sub { margin-top: 4px; font-size: 12px; color: var(--lg-fg-subtle); }
+
+@media (max-width: 1279px) { .pf-span-5, .pf-span-7 { grid-column: span 12; } }
+@media (max-width: 1023px) { .pf-ach { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .pf-fields { grid-template-columns: 1fr; } .pf-ach, .pf-goals, .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pf-id { min-width: 0; flex-basis: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pf-medal-shine i { animation: none; } .pf-ach-item { transition: none; } }
+.pf-medal > svg { width: 100%; height: 100%; }
+.pf-ring > svg { width: 88px; height: 88px; }
+.side-bottom .profile-wrapper.is-current .avatar { box-shadow: 0 0 0 2px var(--nav-bg), 0 0 0 4px var(--nav-accent); }
+
+/* Medalhas redesenhadas */
+.pf-medal { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), filter .3s; transform-origin: 50% 8%; }
+.pf-medal > svg { overflow: visible; }
+.pf-medal:not(.is-locked) svg { filter: drop-shadow(0 4px 6px color-mix(in srgb, var(--glow) 35%, transparent)); }
+.pf-medal.is-locked svg { opacity: 1; filter: none; }
+.pf-medal-icon { position: absolute; left: 0; right: 0; bottom: auto; height: calc(var(--s) * 1); display: grid; place-items: center; }
+.pf-medal-icon svg.hi { --hi-size: var(--s); }
+.pf-medal-icon svg.hi path { stroke-width: 1.8; }
+.pf-medal-shine { position: absolute; overflow: hidden; border-radius: 50%; pointer-events: none; }
+.pf-ach-item:hover .pf-medal:not(.is-locked) { transform: rotate(-7deg) scale(1.06); }
+/* Cards conforme o nível */
+.pf-ach-item.is-on { border-color: #ecd9b5; background: #fdf8ee; }
+.pf-ach-item.is-on:hover { background: #faf1de; }
+.pf-ach-item.is-on:has(.tier-bronze) { border-color: #f0d6c6; background: #fdf4ee; }
+.pf-ach-item.is-on:has(.tier-bronze):hover { background: #fbeadf; }
+.pf-ach-item.is-on:has(.tier-prata) { border-color: #d8dfe7; background: #f5f7fa; }
+.pf-ach-item.is-on:has(.tier-prata):hover { background: #ebeff4; }
+.pf-ach-item:not(.is-on) { border-style: dashed; border-color: #dcd8cd; background: #faf9f6; }
+.pf-ach-item:not(.is-on) .pf-ach-title { color: var(--lg-fg-muted); }
+@media (prefers-reduced-motion: reduce) { .pf-medal { transition: none; } }
+.pf-medal-icon svg.hi { width: var(--s); height: var(--s); }
+
+/* Paleta do Perfil alinhada ao restante do Gabaritei: em vez do grafite, dourado
+   e creme do front anterior, usa o fundo claro neutro, o painel verde-escuro com
+   detalhes em menta (como no resultado e no Histórico), o lilás do avatar do menu
+   e as cores atuais das áreas. Só vale dentro do Perfil (.lg-page.pf). */
+.lg-page.pf {
+  --lg-bg: #f8f9f8;
+  --lg-bg-deep: #eef1ec;
+  --lg-surface: #ffffff;
+  --lg-surface-2: #f2f4f0;
+  --lg-surface-3: #e6eae3;
+  --lg-border: #e6ebe2;
+  --lg-border-strong: #c9d3c3;
+  --lg-fg: #111312;
+  --lg-fg-muted: #4d554b;
+  --lg-fg-subtle: #737a71;
+  --lg-ink: #1e3023;
+  --lg-ink-3: #2c4433;
+  --lg-on-ink: #ffffff;
+  --lg-on-ink-muted: #c3d3bf;
+  --lg-ink-raised: rgb(255 255 255 / .07);
+  --lg-ink-raised-strong: rgb(255 255 255 / .12);
+  --lg-ink-line: rgb(255 255 255 / .12);
+  --lg-primary: #235c3c;
+  --lg-primary-hover: #16452b;
+  --lg-on-primary: #ffffff;
+  --lg-gold: #5fd47f;
+  --lg-gold-strong: #2f8a4c;
+  --lg-gold-soft: #dcf7e3;
+  --lg-gold-fg: #1f5a33;
+  --lg-on-gold: #10240f;
+  --lg-sage: #a6dbfb;
+  --lg-sage-strong: #1f5f8f;
+  --lg-sage-soft: #e0f1fd;
+  --lg-coral: #f0a3b0;
+  --lg-coral-strong: #9b3346;
+  --lg-coral-soft: #fde4e8;
+  --lg-success: #2f8a4c;
+  --lg-success-soft: #dcf7e3;
+  --lg-danger: #b3402f;
+  --lg-danger-soft: #fbe5df;
+  --lg-warning: #a5750f;
+  --lg-warning-soft: #fdf0cf;
+  --lg-focus: #2f8a4c;
+  --lg-linguagens: #be471c; --lg-linguagens-strong: #953c1a; --lg-linguagens-soft: #f9cdbd;
+  --lg-humanas: #e4b324; --lg-humanas-strong: #7b651c; --lg-humanas-soft: #f9eabd;
+  --lg-natureza: #39a250; --lg-natureza-strong: #2c703a; --lg-natureza-soft: #c5f2ce;
+  --lg-matematica: #3e5ac6; --lg-matematica-strong: #364ea6; --lg-matematica-soft: #c3cdf4;
+  --lg-shadow-xs: 0 1px 2px rgb(17 19 18 / .05);
+  --lg-shadow-sm: 0 1px 2px rgb(17 19 18 / .04), 0 4px 12px -2px rgb(17 19 18 / .06);
+  --lg-shadow-md: 0 2px 4px rgb(17 19 18 / .04), 0 12px 28px -8px rgb(17 19 18 / .12);
+  --lg-shadow-lg: 0 4px 8px rgb(17 19 18 / .05), 0 24px 56px -16px rgb(17 19 18 / .22);
+}
+/* Avatar no mesmo lilás do avatar do menu. */
+.lg-page.pf .pf-avatar { background: #edc5fb; color: #352b44; box-shadow: 0 0 0 4px rgb(255 255 255 / .12); }
+/* Conquistas bloqueadas: tracejado neutro (sem o bege antigo). */
+.lg-page.pf .pf-ach-item:not(.is-on) { border-color: #d9dfd5; background: #f9faf8; }
+/* Fundo da página e das metas no tom neutro do app (eram creme). */
+.legacy-ui:has(> .lg-page.pf) { background: #f8f9f8; }
+.lg-page.pf .pf-goal { background: #f2f4f0; }
+
+/* Indicadores pessoais reunidos na página Progresso. */
+.progress-overview { margin-top: 24px; }
+.progress-overview .pf-grid { margin-bottom: 24px; }

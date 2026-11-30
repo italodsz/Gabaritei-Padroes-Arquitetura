@@ -1,0 +1,99 @@
+/* Modo dev: painel dos recomendadores na tela da questão (só a conta de desenvolvedor).
+   Vive dentro de .qs-screen e usa os tokens --qs-* para ficar igual ao resto da tela. */
+.md-dev{margin-top:28px;padding-top:24px;border-top:1px solid var(--qs-border);display:flex;flex-direction:column;gap:16px;font-size:12px;color:var(--qs-fg)}
+.md-eyebrow{display:flex;align-items:center;gap:8px;font:700 10px/1 var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);letter-spacing:.6px;text-transform:uppercase;color:var(--qs-fg-subtle)}
+.md-eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--qs-gold)}
+.md-filtro{display:inline-flex;gap:4px;padding:3px;border-radius:12px;background:var(--qs-surface-2);width:fit-content;font-size:11px}
+.md-filtro button{border:0;background:none;padding:7px 14px;border-radius:9px;font-size:12px;font-weight:600;color:var(--qs-fg-muted);cursor:pointer;transition:background-color .15s,color .15s}
+.md-filtro button[aria-selected=true]{background:var(--qs-surface);color:var(--qs-fg);box-shadow:var(--qs-shadow-xs)}
+
+.md-card{border:1px solid var(--qs-border);border-radius:var(--qs-radius-card, 20px);background:var(--qs-surface);box-shadow:var(--qs-shadow-xs);padding:20px 22px;overflow-x:auto}
+.md-card h3{font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--qs-fg-subtle);text-transform:uppercase;margin:0 0 14px}
+.md-card h3 small{text-transform:none;font-weight:500;letter-spacing:0;margin-left:6px;color:var(--qs-fg-subtle)}
+
+/* As duas colunas: cada uma num cartão tracejado (como na referência), empilha abaixo de 980px ou
+   quando o filtro mostra só uma coluna. */
+.md-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.md-cols-questao,.md-cols-proxima{grid-template-columns:1fr}
+@media (max-width:980px){.md-cols{grid-template-columns:1fr}}
+.md-col{border:2px dashed var(--qs-border-strong);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.md-col>h2{font-size:14px;font-weight:700;margin:0 0 2px}
+
+/* Coluna 1: matéria na árvore */
+.md-arvore{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.md-arvore-sep{color:var(--qs-fg-subtle)}
+.md-chip{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:var(--qs-surface-2);border:1px solid var(--qs-border)}
+.md-chip small{font-size:9px;letter-spacing:.3px;color:var(--qs-fg-subtle)}
+.md-chip b{font-size:12.5px;color:var(--qs-fg)}
+.md-chip.is-highlight{background:var(--qs-sage-soft);border-color:var(--qs-sage-strong)}
+.md-chip.is-highlight b{color:var(--qs-sage-strong)}
+
+/* Coluna 1: nota do aluno */
+.md-nota-grande{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.md-nota-grande strong{font-family:var(--display, inherit);font-size:36px;font-weight:700;line-height:1;color:var(--qs-fg)}
+.md-nota-grande strong small{font-size:11px;font-weight:600;color:var(--qs-fg-subtle)}
+.md-nota-grande span{font-size:11px;color:var(--qs-fg-subtle)}
+.md-passos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.md-passos li{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--qs-fg-muted)}
+.md-passos li>span{flex-shrink:0;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--qs-surface-2);color:var(--qs-fg-subtle);font-size:10px;font-weight:700}
+.md-passos li>b{color:var(--qs-fg)}
+
+/* Coluna 1: chance de acertar */
+.md-chance-params{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--qs-fg-muted);margin-bottom:12px}
+.md-chance-params b{color:var(--qs-fg);font-family:var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace)}
+.md-tri-formula{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--qs-surface-2);font-size:11.5px;line-height:1.7;color:var(--qs-fg-muted)}
+.md-tri-formula code{font:11px var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace)}
+.md-chance-grande{display:flex;align-items:baseline;gap:12px}
+.md-chance-grande strong{font-family:var(--display, inherit);font-size:34px;font-weight:700;line-height:1;color:var(--qs-fg)}
+.md-chance-grande span{font-size:11px;color:var(--qs-fg-subtle)}
+
+/* Coluna 1: se acertar / se errar */
+.md-q-sim{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.md-q-sim{grid-template-columns:1fr}}
+.md-col .md-q-sim .md-card{padding:16px}
+.md-card.is-acertar{border-color:var(--qs-success)}
+.md-card.is-acertar h3{color:var(--qs-success)}
+.md-card.is-errar{border-color:var(--qs-danger)}
+.md-card.is-errar h3{color:var(--qs-danger)}
+.md-sim-linha{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-top:1px solid var(--qs-border)}
+.md-sim-linha:first-of-type{border-top:0}
+.md-sim-linha span{color:var(--qs-fg-subtle)}
+.md-sim-linha b{color:var(--qs-fg);font-family:var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace)}
+
+/* Coluna 1: alternativa correta (gabarito) */
+.md-gabarito-linha{display:flex;align-items:flex-start;gap:12px}
+.md-gabarito-letra{flex-shrink:0;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--qs-success-soft);color:var(--qs-success);font-weight:700;font-size:13px}
+.md-gabarito-linha p{margin:0;padding-top:4px;font-size:13px;line-height:1.6;color:var(--qs-fg)}
+
+/* Coluna 2: pipeline semântica → TRI → escore */
+.md-pipeline{display:flex;align-items:stretch;gap:8px}
+.md-pipe-etapa{flex:1;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--qs-surface-2);border:1px solid var(--qs-border)}
+.md-pipe-etapa b{font-size:12.5px;color:var(--qs-fg)}
+.md-pipe-etapa span{font-size:10.5px;color:var(--qs-fg-subtle);line-height:1.4}
+.md-pipe-seta{display:flex;align-items:center;color:var(--qs-fg-subtle);font-size:14px}
+@media (max-width:640px){.md-pipeline{flex-direction:column}.md-pipe-seta{display:none}}
+
+.md-chip-nivel{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;padding:10px 14px;border-radius:12px;background:var(--qs-success-soft);color:var(--qs-success);font-size:11.5px}
+.md-chip-nivel b{font-family:var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);font-size:13px}
+
+/* Coluna 2: tabela das candidatas */
+.md-tabela-prox tr.is-escolhida{background:var(--qs-success-soft)}
+.md-tabela-prox .md-etiqueta{font-size:10.5px;color:var(--qs-fg-subtle);white-space:nowrap}
+.md-tabela-prox tr.is-escolhida .md-etiqueta{color:var(--qs-success);font-weight:600}
+.md-ver-mais{margin-top:10px;border:1px dashed var(--qs-border-strong);background:none;color:var(--qs-fg-muted);padding:7px 12px;border-radius:10px;font-size:11px;cursor:pointer;width:100%}
+.md-ver-mais:hover{background:var(--qs-surface-2)}
+.md-meta-alcancavel{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--qs-warning-soft);color:var(--qs-warning)}
+.md-escore-conta{margin-top:14px;padding-top:12px;border-top:1px solid var(--qs-border)}
+.md-escore-conta h4{font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--qs-fg-subtle);margin:0 0 6px}
+.md-escore-conta code{display:block;font:12px var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);color:var(--qs-fg)}
+
+.md-dev code,.md-link{font:11px var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);overflow-wrap:anywhere}
+.md-link{border:0;background:none;padding:0;color:var(--qs-sage-strong);text-decoration:underline;cursor:pointer}
+.md-dev small{color:var(--qs-fg-subtle);font-size:10px}
+.md-tabela{width:100%;border-collapse:collapse;font-size:11.5px}
+.md-tabela th,.md-tabela td{padding:8px 6px;border-bottom:1px solid var(--qs-border);text-align:left;vertical-align:top}
+.md-tabela th{font:10px var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);color:var(--qs-fg-subtle)}
+.md-tabela .n{text-align:right;white-space:nowrap;font-family:var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace)}
+.md-nota{color:var(--qs-fg-subtle);font-size:11px;line-height:1.6;margin:0 0 8px}
+.md-erro{color:var(--qs-danger);background:var(--qs-danger-soft);border:1px solid transparent;border-radius:10px;padding:8px 10px;font-size:11px}
+#qs-dev[aria-pressed=true]{background:var(--qs-gold-soft);border-color:var(--qs-gold-strong);color:var(--qs-gold-fg)}

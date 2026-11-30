@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dff7fa">
+  <script>/* Tema antes da primeira pintura (sem flash). Preferência: gabaritei:tema:v1 */
+    (function(){var p="light";try{p=localStorage.getItem("gabaritei:tema:v1")||"light"}catch(e){}
+    var t=p==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):(p==="dark"?"dark":"light");
+    document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
+  <title>Meus estudos · Gabaritei</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12'/%3E%3Cpath d='m11 20 6 6 13-14' fill='none' stroke='%23c6fac9' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="areas.css">
+  <link rel="stylesheet" href="learning-pages.css">
+  <link rel="stylesheet" href="sidebar.css">
+  <link rel="stylesheet" href="practice-screen.css">
+  <link rel="stylesheet" href="question-screen.css">
+  <link rel="stylesheet" href="history-page.css">
+  <link rel="stylesheet" href="cards.css">
+  <link rel="stylesheet" href="legacy-ui.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="notes.css">
+  <link rel="stylesheet" href="simulados.css">
+  <link rel="stylesheet" href="config-studio.css">
+  <link rel="stylesheet" href="result-page.css">
+  <link rel="stylesheet" href="profile-page.css">
+  <link rel="stylesheet" href="conta.css">
+  <link rel="stylesheet" href="dificuldade.css">
+  <link rel="stylesheet" href="modo-dev.css">
+  <link rel="stylesheet" href="challenge.css">
+  <link rel="stylesheet" href="theme-dark.css">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="calendar.css">
+  <link rel="stylesheet" href="kpi.css">
+  <link rel="stylesheet" href="compare.css">
+  <script src="assets/vendor/motion.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-3-7-3-10-2v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 2Z"/><path d="M12 6v15"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v9a3 3 0 0 0 3 3h7M6 11h10a3 3 0 0 0 0-6h-1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6M9 16h6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6M17 2v6M3 11h18"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 3C10 3 3 7 4 14c1 7 14 7 16-11Z"/><path d="M3 22c1-7 7-12 13-15"/></symbol>
+    <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h1M15 11h1M8 15h1M15 15h1M8 19h1M15 19h1"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 3h14v19l-7-5-7 5V3Z"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="4"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 9v7l-4-2v-5L3 4Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-4 1-4 5-2-2-7 7m1-11 5-4 1-4M5 10l9 9"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4ZM14 7l3 3"/></symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c1 4 3 6 6 7M10 5c-1 4-3 7-6 8M13 20l4-9 4 9M14.5 17h5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.3-4-7.5-9-7.5ZM7.5 11h.01M10 7.5h.01M14.5 7.5h.01"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 4h10a2 2 0 0 1 2 2v1h-4M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h11a2 2 0 0 0 2-2V7M8 4a2 2 0 0 1 2 2v1M9 11h5M9 15h5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.8.8 3 2.8 3 5.5"/></symbol>
+    <symbol id="i-atom" viewBox="0 0 24 24"><path d="M12 12h.01M12 3c-2 0-3.5 4-3.5 9s1.5 9 3.5 9 3.5-4 3.5-9S14 3 12 3ZM4.2 7.5c1-1.7 5.3-.9 9.6 1.6s7 6.1 6 7.8-5.3.9-9.6-1.6-7-6.1-6-7.8ZM19.8 7.5c-1-1.7-5.3-.9-9.6 1.6s-7 6.1-6 7.8 5.3.9 9.6-1.6 7-6.1 6-7.8Z"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10"/></symbol>
+    <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 5H6l6 7-6 7h12"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-columns" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM14 5v14"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-4-9 3 3 5-6"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7V5ZM19 5v14"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+    <symbol id="i-bookmark-check" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Zm3 7 2 2 4-4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.2"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v6m4-6v6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z"/></symbol>
+  </defs></svg>
+
+  <div class="presentation-label"><span class="tiny-mark"></span> GABARITEI LAB <span class="label-line"></span> UMA NOVA FORMA DE ESTUDAR</div>
+  <div class="app-frame">
+    <aside class="side-nav" id="side-nav" aria-label="Navegação principal">
+      <div class="side-surface" id="side-surface">
+        <a class="side-brand" href="#plano" aria-label="Gabaritei, ir para Meus estudos"><span class="side-logo"><svg aria-hidden="true"><use href="#i-check"/></svg></span><span class="side-label side-brand-name">gabaritei<span class="brand-dot">.</span></span></a>
+        <p class="side-section"><span class="side-label">Estudar</span></p>
+        <nav class="side-items" id="side-items"><span class="side-active" id="side-active" aria-hidden="true"><i></i></span><a class="side-item" href="#plano" data-page="plano"><span class="side-icon"><svg class="hi" aria-hidden="true"><use href="assets/legacy-icons.svg#h-House"/></svg></span><span class="side-label">Início</span></a><a class="side-item" href="#pendentes" data-page="pendentes"><span class="side-icon"><svg class="hi" aria-hidden="true"><use href="assets/legacy-icons.svg#h-Hourglass"/></svg></span><span class="side-label">Pendentes</span></a><a class="side-item" href="#questoes" data-page="questoes"><span class="side-icon"><svg class="hi" aria-hidden="true"><use href="assets/legacy-icons.svg#h-BookOpenCheck"/></svg></span><span class="side-label">Questões</span></a><a class="side-item" href="#simulados" data-page="simulados"><span class="side-icon"><svg class="hi" aria-hidden="true"><use href="assets/legacy-icons.svg#h-Timer"/></svg></span><span class="side-label">Simulados</span></a><a class="side-item" href="#historico" data-page="historico"><span class="side-icon"><svg class="hi" aria-hidden="true"><use href="assets/legacy-icons.svg#h-History"/></svg></span><span class="side-label">Histórico</span></a><a class="side-item" href="#progresso" data-page="progresso"><span class="side-icon"><svg class="hi" aria-hidden="true"><use href="assets/legacy-icons.svg#h-ChartNoAxesCombined"/></svg></span><span class="side-label">Progresso</span></a></nav>
+        <div class="side-bottom" id="side-bottom"><div class="quick-dots" role="toolbar" aria-label="Guias rápidas"><button class="dock-button dark" id="add-button" aria-label="Adicionar atividade" data-tooltip="Nova atividade"><svg><use href="#i-plus"/></svg></button></div><button type="button" class="theme-toggle" id="theme-toggle" aria-label="Tema: Claro. Alternar para escuro"><span class="theme-toggle-icon"><svg aria-hidden="true"><use href="#i-sun"/></svg></span><span class="side-label theme-toggle-label">Tema claro</span></button><div class="profile-wrapper"><button class="profile" id="profile-button" aria-expanded="false" aria-controls="profile-menu"><span class="avatar">I</span><span class="profile-text"><strong>Ítalo</strong><span>Um passo de cada vez</span></span><svg><use href="#i-chevron"/></svg></button><div id="profile-menu" class="profile-menu" hidden><strong>Seu espaço de estudos</strong><p>Questões oficiais do ENEM. Seu progresso fica neste navegador.</p><div id="account-box"></div><hr class="profile-menu-divider"><div class="menu-block"><button id="open-profile" class="profile-link">Perfil e conquistas</button><button id="reset-demo" class="profile-link">Restaurar plano inicial</button></div></div></div></div>
+      </div>
+    </aside>
+
+    <div class="app-body">
+      <main id="main" tabindex="-1">
+        <section class="plan-page" id="plan-page" aria-labelledby="page-title">
+          <div class="page-heading"><div><h1 id="page-title">Meus estudos</h1></div><div class="heading-tools"><button type="button" class="create-soon" id="create-soon" aria-disabled="true" aria-describedby="create-soon-tip"><span class="create-soon-icon"><svg class="hi" aria-hidden="true"><use href="assets/legacy-icons.svg#h-Plus"/></svg></span><span class="create-soon-label">Criar</span><span class="create-soon-tag">Em breve</span><span class="create-soon-tip" id="create-soon-tip" role="tooltip">Em breve: criar listas, simulados e objetivos. Ainda indisponível neste protótipo.</span></button><label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Buscar assunto" aria-label="Buscar assunto"><kbd>/</kbd></label></div></div>
+          <div class="canvas-shell">
+            <aside class="canvas-tools" aria-label="Visualização do plano"><div class="view-switch" role="group" aria-label="Visualização das pendências"><button class="icon-button selected" data-view="map" aria-label="Visualizar em grade" aria-pressed="true" data-tooltip="Grade"><svg><use href="#i-grid"/></svg></button><button class="icon-button" data-view="list" aria-label="Visualizar em lista" aria-pressed="false" data-tooltip="Lista"><svg><use href="#i-list"/></svg></button></div></aside>
+            <div class="learning-canvas" id="learning-canvas">
+              <svg class="connections" aria-hidden="true"></svg>
+              <div class="stats" aria-label="Resumo dos estudos"><div class="stat stat-blue"><strong id="total-count">0</strong><span>Atividades</span></div><div class="stat stat-green"><strong id="done-count">0</strong><span>Concluídas</span></div><div class="stat stat-outline"><strong id="upcoming-count">0</strong><span>Pendentes</span></div></div>
+              <div id="activities" class="activities"></div>
+              <div id="empty-state" class="empty-state" hidden><svg><use href="#i-search"/></svg><h2>Nenhum assunto por aqui</h2><p>Experimente outra palavra ou limpe os filtros.</p><button class="small-button" id="clear-search">Limpar busca</button></div>
+            </div>
+          </div>
+          <div class="canvas-caption"><span></span><span>Questões oficiais do ENEM</span></div>
+        </section>
+        <section id="secondary-page" class="secondary-page" hidden></section>
+      </main>
+
+      <aside class="notes-panel" id="notes-panel" aria-labelledby="notes-title"></aside>
+    </div>
+  </div>
+  <footer class="outside-footer"><span>Feito para aprender. No seu tempo.</span><span>GABARITEI <span class="footer-dot">•</span> PLANO DE ESTUDOS</span></footer>
+
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div><button class="dialog-close icon-button" id="close-dialog" aria-label="Fechar janela"><svg><use href="#i-x"/></svg></button></dialog>
+  <div class="toast" role="status" aria-live="polite" id="toast"></div>
+</body>
+</html>
