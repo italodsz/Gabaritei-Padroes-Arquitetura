@@ -16,4 +16,4 @@
 - Positivas: núcleo testável em memória sem HTTP/SQL/disco, função de aptidão AST garantindo zero importações de infraestrutura e estratégias substituíveis com contrato verificado.
 - Negativas: aumento no número de classes e arquivos, indireção adicional e permanência do condicional de escolha no ponto de composição em `Dificuldade.recomendar`.
 
-**PR de implementação:** <!-- PR2 -->PR #2<!-- /PR2 --> e <!-- PR3 -->PR #3<!-- /PR3 -->
+**PR de implementação:** <!-- PR2 -->[PR #2](https://github.com/italodsz/Gabaritei-Padroes-Arquitetura/pull/2)<!-- /PR2 --> e <!-- PR3 -->[PR #3](https://github.com/italodsz/Gabaritei-Padroes-Arquitetura/pull/3)<!-- /PR3 -->

@@ -16,4 +16,4 @@
 - Positivas: execução local reproduzível sem servidores externos, rastreabilidade por SHA-256 e equivalência funcional comprovada nas 2.731 referências do catálogo.
 - Negativas: contenção de escrita inerente ao SQLite em cenários de alta concorrência e permanência das limitações originais do catálogo congelado.
 
-**PR de implementação do acesso ao catálogo e da verificação de equivalência:** <!-- PR2 -->PR #2<!-- /PR2 -->
+**PR de implementação do acesso ao catálogo e da verificação de equivalência:** <!-- PR2 -->[PR #2](https://github.com/italodsz/Gabaritei-Padroes-Arquitetura/pull/2)<!-- /PR2 -->

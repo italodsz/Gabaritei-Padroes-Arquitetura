@@ -16,4 +16,4 @@
 - Positivas: observabilidade estruturada ativa em todas as chamadas reais de recomendação, preservação garantida de exceções e ausência verificada de dados pessoais no log.
 - Negativas: emissão síncrona sem correlação por `request_id` nem exportação automática de métricas ou traces distribuídos.
 
-**PR de implementação:** <!-- PR4 -->PR #4<!-- /PR4 -->
+**PR de implementação:** <!-- PR4 -->[PR #4](https://github.com/italodsz/Gabaritei-Padroes-Arquitetura/pull/4)<!-- /PR4 -->
