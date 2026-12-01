@@ -1,4 +1,5 @@
 """Senhas, cookies e limites compatíveis com a versão Node."""
+
 from base64 import b64decode, b64encode
 from binascii import Error
 from collections import deque
@@ -13,8 +14,7 @@ DURACAO_SESSAO = 30 * 24 * 3600
 
 
 def _scrypt(senha, sal):
-    return scrypt(senha.encode("utf-8"), salt=sal, n=16384, r=8, p=1,
-                  dklen=64, maxmem=64 * 1024 * 1024)
+    return scrypt(senha.encode("utf-8"), salt=sal, n=16384, r=8, p=1, dklen=64, maxmem=64 * 1024 * 1024)
 
 
 def hash_senha(senha):
@@ -34,8 +34,7 @@ def conferir_senha(senha, guardado):
         sal, esperado = (b64decode(p, validate=True) for p in partes[4:])
     except (ValueError, Error):
         return False
-    return (len(sal) == 16 and len(esperado) == 64
-            and compare_digest(_scrypt(senha, sal), esperado))
+    return len(sal) == 16 and len(esperado) == 64 and compare_digest(_scrypt(senha, sal), esperado)
 
 
 def hash_token(token):

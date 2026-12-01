@@ -1,4 +1,5 @@
 """Conexões e migrações SQLite compatíveis com o backend Node."""
+
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -70,10 +71,16 @@ def abrir_banco(caminho=None):
         caminho = Path(caminho).resolve()
         caminho.parent.mkdir(parents=True, exist_ok=True)
     # A conexão que contém o banco em memória deve ser compartilhada sem uso simultâneo.
-    opcoes = {
-        "poolclass": QueuePool, "pool_size": 1, "max_overflow": 0,
-        "connect_args": {"check_same_thread": False},
-    } if memoria else {}
+    opcoes = (
+        {
+            "poolclass": QueuePool,
+            "pool_size": 1,
+            "max_overflow": 0,
+            "connect_args": {"check_same_thread": False},
+        }
+        if memoria
+        else {}
+    )
     url = URL.create("sqlite+pysqlite", database=str(caminho))
     engine = create_engine(url, **opcoes)
     event.listen(engine, "connect", _conexao_sqlite)

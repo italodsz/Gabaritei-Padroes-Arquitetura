@@ -1,4 +1,5 @@
 """Motor TRI 3PL. O contrato numérico é compartilhado com frontend/dificuldade.js."""
+
 from bisect import bisect_left
 from math import ceil, exp, log, log2, sqrt
 from random import random
@@ -128,12 +129,20 @@ def resumo_nota(perfil, cfg):
     passo = regras["arredondar"]
     theta = m["media"]
     dp = m["dp"]
-    notas = [js_round(nota_de_theta(area, t, cfg) / passo) * passo
-             for t in (theta, theta - z * dp, theta + z * dp)]
+    notas = [
+        js_round(nota_de_theta(area, t, cfg) / passo) * passo for t in (theta, theta - z * dp, theta + z * dp)
+    ]
     nota, minimo, maximo = notas
     status = "estreita" if dp <= regras["dp_faixa_estreita"] else "larga"
-    return dict(area=area, n=n, status="abaixo-500" if maximo < 500 else status,
-                nota=nota, min=minimo, max=maximo, dp=dp)
+    return dict(
+        area=area,
+        n=n,
+        status="abaixo-500" if maximo < 500 else status,
+        nota=nota,
+        min=minimo,
+        max=maximo,
+        dp=dp,
+    )
 
 
 def agregados(resumos):
@@ -242,8 +251,8 @@ def estimar_ajuste(eventos, cfg):
     delta = 0
     for _ in range(30):
         g, h = -delta * precisao, -precisao
-        for evento, l in zip(eventos, logits):
-            p = _sigmoid(l + delta)
+        for evento, logit in zip(eventos, logits):
+            p = _sigmoid(logit + delta)
             g += evento["y"] - p
             h -= p * (1 - p)
         passo = g / h

@@ -1,0 +1,7 @@
+Dataset/
+recomendador/
+frontend/assets/
+frontend/legacy/
+node_modules/
+package-lock.json
+evidencias_disciplina/

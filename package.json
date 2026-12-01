@@ -2,11 +2,20 @@
   "name": "gabaritei",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node frontend/server.mjs",
     "dev": "node frontend/server.mjs",
     "test": "node --test backend/*.test.mjs frontend/learning-checks.mjs",
-    "build:engine": "npm --prefix frontend run build:engine"
+    "build:engine": "npm --prefix frontend run build:engine",
+    "lint": "eslint .",
+    "format:check": "prettier --check frontend/*.js frontend/*.mjs backend/*.mjs scripts_disciplina/*.mjs eslint.config.js .prettierrc.json package.json",
+    "format": "prettier --write frontend/*.js frontend/*.mjs backend/*.mjs scripts_disciplina/*.mjs eslint.config.js .prettierrc.json package.json"
+  },
+  "devDependencies": {
+    "eslint": "10.16.0",
+    "prettier": "3.7.4"
   }
 }

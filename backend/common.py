@@ -1,4 +1,5 @@
 """Contrato HTTP legado: erros, números, JSON e limites de corpo."""
+
 import json
 import math
 from pathlib import Path

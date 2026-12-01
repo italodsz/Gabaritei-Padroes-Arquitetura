@@ -13,15 +13,18 @@ def test_motor_tri_em_paridade_com_javascript():
 
     cfg = carregar("backend/config/dificuldade_v1.json")
     casos = carregar("backend/testdata/tri_paridade.json")
-    esperado = json.loads(subprocess.check_output(
-        ["node", "backend/tri-paridade.test.mjs", "--json"], cwd=ROOT,
-    ))
+    esperado = json.loads(
+        subprocess.check_output(
+            ["node", "backend/tri-paridade.test.mjs", "--json"],
+            cwd=ROOT,
+        )
+    )
     agora = casos["agoraMs"]
     item = casos["item"]
     for area, referencia in zip(tri.AREAS, esperado["areas"], strict=True):
         perfil = tri.perfil_inicial(area, cfg, nota=600)
         for i, acertou in enumerate(casos["respostas"]):
-            perfil = tri.atualizar(perfil, item, acertou, cfg, agora_ms=agora+i, peso=0.8)
+            perfil = tri.atualizar(perfil, item, acertou, cfg, agora_ms=agora + i, peso=0.8)
             perfil = tri.registrar_acerto(perfil, acertou, cfg, 0.75)
         deriva = tri.alargar(perfil, agora + casos["dias"] * tri.DIA_MS, cfg)
         assert perfil == referencia["perfil"]

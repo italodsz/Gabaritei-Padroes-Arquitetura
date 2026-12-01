@@ -1,7 +1,8 @@
 """Aplicação FastAPI do Gabaritei."""
-from contextlib import asynccontextmanager
+
 import os
 import re
+from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
@@ -9,11 +10,14 @@ from starlette.exceptions import HTTPException
 from starlette.staticfiles import StaticFiles
 
 from .acervo import Acervo
-from .common import ApiError, ROOT, body, exclusions, integer, reply
-from .contas import Contas, router as rotas_conta
+from .common import ROOT, ApiError, body, exclusions, integer, reply
+from .contas import Contas
+from .contas import router as rotas_conta
 from .db import abrir_banco
-from .dev import Dev, router as rotas_dev
-from .dificuldade import Dificuldade, responder, router as rotas_dificuldade
+from .dev import Dev
+from .dev import router as rotas_dev
+from .dificuldade import Dificuldade, responder
+from .dificuldade import router as rotas_dificuldade
 from .media import router as rotas_media
 
 ID_QUESTAO = re.compile(r"gq_[a-f0-9]+")
@@ -82,9 +86,13 @@ def criar_app(caminho_banco=None):
     @app.exception_handler(HTTPException)
     async def erro_http(request, exc):
         if exc.status_code == 404:
-            mensagem = "Rota não encontrada." if request.url.path.startswith("/api/") else "Arquivo não encontrado."
+            mensagem = (
+                "Rota não encontrada." if request.url.path.startswith("/api/") else "Arquivo não encontrado."
+            )
             return reply({"error": mensagem}, 404)
-        return reply({"error": "Método não permitido." if exc.status_code == 405 else exc.detail}, exc.status_code)
+        return reply(
+            {"error": "Método não permitido." if exc.status_code == 405 else exc.detail}, exc.status_code
+        )
 
     @app.get("/api/health")
     def health(request: Request):
@@ -105,13 +113,14 @@ def criar_app(caminho_banco=None):
         limite = integer(query.get("limite"), 30, 100)
         busca = query.get("busca", "").lower()
         resultados = [
-            q for q in questoes
+            q
+            for q in questoes
             if (not area or area in (q["areaId"], q["sourceArea"]))
             and (not materia or q["subjectId"] == materia)
             and (not ano or q["year"] == ano)
             and (not busca or busca in (q["prompt"] + " " + " ".join(q["descriptions"])).lower())
         ]
-        return reply(dict(total=len(resultados), questions=resultados[inicio:inicio + limite]))
+        return reply(dict(total=len(resultados), questions=resultados[inicio : inicio + limite]))
 
     @app.get("/api/questoes/{questao_id}")
     def detalhe(questao_id: str, request: Request):
@@ -132,8 +141,15 @@ def criar_app(caminho_banco=None):
             limite = request.query_params.get("limite")
         ids = acervo.recommendations(questao_id, exclusions(dados.get("exclude")), integer(limite, 5, 50))
         motivo = None if ids else "Não há sugestões compatíveis disponíveis para esta questão."
-        return reply(dict(method="titulo_area", questionId=questao_id, ids=ids,
-                          questions=[acervo.by_id[i] for i in ids], reason=motivo))
+        return reply(
+            dict(
+                method="titulo_area",
+                questionId=questao_id,
+                ids=ids,
+                questions=[acervo.by_id[i] for i in ids],
+                reason=motivo,
+            )
+        )
 
     @app.post("/api/questoes/{questao_id}/responder")
     async def responder_questao(questao_id: str, request: Request):

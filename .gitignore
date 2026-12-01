@@ -7,6 +7,9 @@ __pycache__/
 .env.*
 !.env.example
 *.log
+!evidencias_disciplina/*.log
+.ruff_cache/
+.pytest_cache/
 recomendador/rrf-tfidf-minilm-J/indice/qwen/*__sem_instrucao.npy
 
 # Imagens verificadas das questões são versionadas para publicação no Railway.

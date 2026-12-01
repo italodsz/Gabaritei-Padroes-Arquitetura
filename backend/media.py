@@ -1,7 +1,8 @@
 """Imagens oficiais conhecidas, servidas só após conferência dos bytes."""
+
+import re
 from dataclasses import dataclass
 from hashlib import sha256
-import re
 
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse
@@ -51,7 +52,11 @@ class Midia:
                 if img is not None:
                     if img.nome not in self.arquivos:
                         caminho = pasta / img.nome
-                        if not caminho.is_symlink() and caminho.is_file() and img.confere(caminho.read_bytes()):
+                        if (
+                            not caminho.is_symlink()
+                            and caminho.is_file()
+                            and img.confere(caminho.read_bytes())
+                        ):
                             self.arquivos[img.nome] = (caminho, img.tipo)
                     if img.nome in self.arquivos:
                         imagens.append(img.publica())
@@ -65,7 +70,11 @@ def servir_media(nome: str, request: Request):
     caminho, tipo = arquivo
     if caminho.is_symlink() or not caminho.is_file():
         raise ApiError(404, "Imagem não encontrada.")
-    return FileResponse(caminho, media_type=tipo, headers={
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "X-Content-Type-Options": "nosniff",
-    })
+    return FileResponse(
+        caminho,
+        media_type=tipo,
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

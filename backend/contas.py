@@ -1,8 +1,9 @@
 """Cadastro e sessões persistidos no SQLite."""
+
 import os
 import re
-from pathlib import Path
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from secrets import token_hex, token_urlsafe
 from uuid import uuid4
 
@@ -38,7 +39,11 @@ def _emails_dev():
         texto += "\n" + ARQUIVO_DEVS.read_text(encoding="utf-8")
     except OSError:
         pass
-    return {e.strip().lower() for e in texto.replace(",", "\n").splitlines() if e.strip() and not e.strip().startswith("#")}
+    return {
+        e.strip().lower()
+        for e in texto.replace(",", "\n").splitlines()
+        if e.strip() and not e.strip().startswith("#")
+    }
 
 
 def e_dev(email):
@@ -101,9 +106,14 @@ class Contas:
 
     def entrar(self, usuario, agente):
         with transacao(self.banco) as conexao:
-            atual = conexao.exec_driver_sql(
-                "SELECT * FROM usuario WHERE id=?", (usuario["id"],),
-            ).mappings().first()
+            atual = (
+                conexao.exec_driver_sql(
+                    "SELECT * FROM usuario WHERE id=?",
+                    (usuario["id"],),
+                )
+                .mappings()
+                .first()
+            )
             if not atual or atual["senha_hash"] != usuario["senha_hash"]:
                 raise ApiError(401, "E-mail ou senha incorretos.")
             return _publico(atual), self._sessao(conexao, atual["id"], agente)
@@ -113,15 +123,22 @@ class Contas:
             return None
         chave, agora = hash_token(token), _agora()
         with self.banco.begin() as conexao:
-            sessao = conexao.exec_driver_sql(
-                """SELECT u.*, s.ultimo_uso FROM sessao_login s JOIN usuario u ON s.usuario_id=u.id
-                   WHERE s.token_hash=? AND s.expira_em >= ?""", (chave, _iso(agora)),
-            ).mappings().first()
+            sessao = (
+                conexao.exec_driver_sql(
+                    """SELECT u.*, s.ultimo_uso FROM sessao_login s JOIN usuario u ON s.usuario_id=u.id
+                   WHERE s.token_hash=? AND s.expira_em >= ?""",
+                    (chave, _iso(agora)),
+                )
+                .mappings()
+                .first()
+            )
             if not sessao:
                 return None
             ultimo = datetime.fromisoformat(sessao["ultimo_uso"])
             if (agora - ultimo).total_seconds() > 3600:
-                conexao.exec_driver_sql("UPDATE sessao_login SET ultimo_uso=? WHERE token_hash=?", (_iso(agora), chave))
+                conexao.exec_driver_sql(
+                    "UPDATE sessao_login SET ultimo_uso=? WHERE token_hash=?", (_iso(agora), chave)
+                )
             return _publico(sessao)
 
     def sair(self, token):
@@ -147,8 +164,15 @@ class Contas:
                 raise ApiError(403, "Senha incorreta.")
 
     def com_cookie(self, resposta, token, *, limpar=False):
-        resposta.set_cookie(COOKIE, token, max_age=0 if limpar else DURACAO_SESSAO, httponly=True,
-                            secure=self.seguro, samesite="lax", path="/")
+        resposta.set_cookie(
+            COOKIE,
+            token,
+            max_age=0 if limpar else DURACAO_SESSAO,
+            httponly=True,
+            secure=self.seguro,
+            samesite="lax",
+            path="/",
+        )
         return resposta
 
     def resposta(self, usuario, token, status):
@@ -174,12 +198,18 @@ async def registrar(request: Request):
     nome, email, senha = (dados.get(k) for k in ("nome", "email", "senha"))
     if not isinstance(nome, str) or not 2 <= len(nome.strip()) <= 80:
         raise ApiError(400, "Informe seu nome (2 a 80 caracteres).")
-    if not isinstance(email, str) or len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", email.strip()):
+    if (
+        not isinstance(email, str)
+        or len(email) > 254
+        or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", email.strip())
+    ):
         raise ApiError(400, "Informe um e-mail válido.")
     if not isinstance(senha, str) or not 8 <= len(senha) <= 200:
         raise ApiError(400, "A senha precisa ter de 8 a 200 caracteres.")
     senha_hash = await run_in_threadpool(hash_senha, senha)
-    usuario, token = contas.cadastrar(nome.strip(), email.strip().lower(), senha_hash, request.headers.get("user-agent", ""))
+    usuario, token = contas.cadastrar(
+        nome.strip(), email.strip().lower(), senha_hash, request.headers.get("user-agent", "")
+    )
     contas.cadastros.registrar_falha(ip)
     return contas.resposta(usuario, token, 201)
 
@@ -195,7 +225,9 @@ async def entrar(request: Request):
         raise ApiError(429, "Muitas tentativas. Aguarde alguns minutos.")
     usuario = contas.por_identidade(email) if email and isinstance(senha, str) and len(senha) <= 200 else None
     senha = senha[:200] if isinstance(senha, str) else ""
-    ok = await run_in_threadpool(conferir_senha, senha, usuario["senha_hash"] if usuario else contas.hash_falso)
+    ok = await run_in_threadpool(
+        conferir_senha, senha, usuario["senha_hash"] if usuario else contas.hash_falso
+    )
     if not usuario or not ok:
         contas.por_email.registrar_falha(email)
         contas.por_ip.registrar_falha(ip)
@@ -234,8 +266,14 @@ def exigir_dev(request: Request):
 
 async def _conferir_senha_atual(contas, usuario, senha, mensagem):
     completo = contas.por_identidade(usuario["email"])
-    if not isinstance(senha, str) or not completo or not await run_in_threadpool(
-        conferir_senha, senha[:200], completo["senha_hash"],
+    if (
+        not isinstance(senha, str)
+        or not completo
+        or not await run_in_threadpool(
+            conferir_senha,
+            senha[:200],
+            completo["senha_hash"],
+        )
     ):
         raise ApiError(403, mensagem)
     return completo["senha_hash"]
