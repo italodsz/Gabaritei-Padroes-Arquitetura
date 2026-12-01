@@ -6,6 +6,8 @@ import re
 import unicodedata
 
 from .common import ROOT, finite
+from .recomendacao.adaptador import AdaptadorAcervo
+from .recomendacao.api import SelecionarSugestoes
 
 DATASET_SHA256 = "6b1d2ec687cd2e165bcb56ffe45f526bfeae7bac910212b837ad4925cdc5396f"
 CATALOGO_SHA256 = "c754d4a3a96375849a3954501f2f162aadd0b1da080b4c469639cb9604204fcb"
@@ -137,6 +139,8 @@ class Acervo:
             questions=self.questions,
             years=sorted({q["year"] for q in self.questions}, reverse=True),
         )
+        adaptador = AdaptadorAcervo(self.catalogo, self.by_id)
+        self._sugestoes = SelecionarSugestoes(adaptador, adaptador)
         if mostrar_imagens:
             from .media import Midia
 
@@ -216,10 +220,4 @@ class Acervo:
         return resultado
 
     def recommendations(self, id_, excluir, limite):
-        ids = set(excluir)
-        familias = {self.by_id[i]["familyId"] for i in ids if i in self.by_id and self.by_id[i]["familyId"]}
-        return [
-            i
-            for i in self.catalogo["recomendacoes"][id_]
-            if i not in ids and self.by_id[i]["familyId"] not in familias
-        ][:limite]
+        return self._sugestoes.recomendar(id_, excluir, limite)
