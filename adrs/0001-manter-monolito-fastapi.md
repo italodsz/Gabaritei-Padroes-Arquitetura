@@ -16,4 +16,4 @@
 - Positivas: implantação simples em processo único, baixo custo operacional e suíte de regressão completa executável localmente e em CI.
 - Negativas: escala compartilhada entre toda a API e acoplamentos residuais em módulos legados que não foram reescritos.
 
-**PR de implementação das portas e adaptadores no monólito:** <!-- PR2 -->PR #2<!-- /PR2 -->
+**PR de implementação das portas e adaptadores no monólito:** <!-- PR2 -->[PR #2](https://github.com/italodsz/Gabaritei-Padroes-Arquitetura/pull/2)<!-- /PR2 -->

@@ -16,4 +16,4 @@
 - Positivas: reprodução local e implantação com um único comando, zero configuração de CORS entre front e back e resultado automatizado das verificações em cada PR.
 - Negativas: indisponibilidade do processo único afeta front-end e API simultaneamente, e o acoplamento ao volume local impede múltiplas réplicas simultâneas com escrita no mesmo SQLite.
 
-**PR de implementação do CI para a unidade única:** <!-- PR1 -->PR #1<!-- /PR1 -->
+**PR de implementação do CI para a unidade única:** <!-- PR1 -->[PR #1](https://github.com/italodsz/Gabaritei-Padroes-Arquitetura/pull/1)<!-- /PR1 -->
