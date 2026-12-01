@@ -1,0 +1,16 @@
+C4Container
+    title Nível 2 (contêineres) do Gabaritei
+    Person(aluno, "Estudante ENEM", "Usa a interface web para estudar e responder questões")
+    Person(dev, "Desenvolvedor autorizado", "Acessa o painel de diagnóstico do recomendador")
+    System_Boundary(gabaritei, "Gabaritei") {
+        Container(web, "Aplicação Web", "HTML, CSS, JavaScript", "Telas de prática, simulados, histórico e estado local")
+        Container(api, "API e Servidor Web", "Python 3.12, FastAPI, Uvicorn", "Autenticação, TRI, recomendação, observabilidade e arquivos estáticos")
+        ContainerDb(db, "Banco Transacional", "SQLite, SQLAlchemy", "Contas, sessões, respostas, perfis TRI e histórico")
+        ContainerDb(acervo, "Artefatos Congelados", "JSONL, JSON, NumPy, PNG", "Questões oficiais, catálogo titulo_area, índices e imagens verificadas")
+    }
+    Rel(aluno, web, "Interage no navegador", "chamada")
+    Rel(dev, web, "Usa o modo dev", "chamada")
+    Rel(web, api, "Consome rotas /api/* e recebe estáticos", "HTTP JSON / chamada")
+    Rel(api, db, "Lê e grava contas, respostas e perfis TRI", "SQL / chamada")
+    Rel(api, acervo, "Carrega e valida hashes na inicialização", "arquivo")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")

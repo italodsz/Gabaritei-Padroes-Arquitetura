@@ -1,0 +1,20 @@
+classDiagram
+    class Ordenacao {
+      <<interface>>
+      ordenar(ids: Sequence~str~) list~str~
+    }
+    class OrdemCatalogo {
+      ordenar(ids: Sequence~str~) list~str~
+    }
+    class OrdemTRI {
+      chance_de: Callable
+      alvo: float
+      config: dict
+      ordenar(ids: Sequence~str~) list~str~
+    }
+    class Dificuldade {
+      recomendar(uid, dados) dict
+    }
+    OrdemCatalogo ..|> Ordenacao
+    OrdemTRI ..|> Ordenacao
+    Dificuldade --> Ordenacao : escolhe estratégia conforme usarDificuldade

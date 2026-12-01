@@ -1,0 +1,30 @@
+sequenceDiagram
+    actor Aluno
+    participant Navegador
+    participant API as Dificuldade.recomendar
+    participant Acervo
+    participant Observado as SugestoesObservadas
+    participant Seletor as SelecionarSugestoes
+    participant Adaptador as AdaptadorAcervo
+    participant Ordem as Ordenacao
+    participant Logs as Saída de logs
+    Aluno->>Navegador: chamada: pedir próxima semelhante
+    Navegador->>API: chamada HTTP: referência, exclusões, usarDificuldade
+    API->>API: ler perfil TRI, meta e ajustes
+    API->>Acervo: chamada: recommendations(ref, exclusões, 50)
+    Acervo->>Observado: chamada: recomendar
+    Observado->>Seletor: chamada: recomendar
+    Seletor->>Adaptador: chamada: candidatas e família
+    Adaptador-->>Seletor: ordem original e famílias
+    Seletor-->>Observado: excluir IDs/famílias, preservar ordem
+    Observado->>Logs: fluxo: registrar operação, estado, quantidade e duração
+    Observado-->>Acervo: lista de sugestões
+    Acervo-->>API: IDs filtrados
+    alt usarDificuldade true
+      API->>Ordem: chamada: OrdemTRI.ordenar
+    else false
+      API->>Ordem: chamada: OrdemCatalogo.ordenar
+    end
+    Ordem-->>API: ordem resultante
+    API-->>Navegador: fluxo: IDs, chances e meta
+    Navegador-->>Aluno: fluxo: exibir questão e explicação
