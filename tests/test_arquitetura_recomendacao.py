@@ -1,6 +1,9 @@
 """Contratos e equivalência da refatoração, sem novos treinamentos."""
 
 import ast
+import io
+import json
+import logging
 from pathlib import Path
 
 import pytest
@@ -10,6 +13,7 @@ from backend.acervo import Acervo
 from backend.dificuldade import CONFIG
 from backend.recomendacao.adaptador import AdaptadorAcervo
 from backend.recomendacao.api import OrdemCatalogo, OrdemTRI, SelecionarSugestoes
+from backend.recomendacao.observabilidade import SugestoesObservadas
 
 
 def test_equivalencia_em_todas_as_referencias_do_catalogo():
@@ -57,6 +61,24 @@ def test_substituicao_das_estrategias_preserva_contrato_e_entrada():
         assert ids == ["a", "b", "c"]
         assert isinstance(resultado, list)
         assert estrategia.ordenar([]) == []
+
+
+def test_decorator_preserva_resultado_erro_e_nao_expoe_ids():
+    saida = io.StringIO()
+    logger = logging.Logger("teste")
+    logger.addHandler(logging.StreamHandler(saida))
+    adaptador = AdaptadorAcervo(
+        {"recomendacoes": {"referencia-secreta": ["candidata-secreta"]}},
+        {"candidata-secreta": {"familyId": "f"}},
+    )
+    servico = SelecionarSugestoes(adaptador, adaptador)
+    observado = SugestoesObservadas(servico, logger)
+    assert observado.recomendar("referencia-secreta", [], 5) == ["candidata-secreta"]
+    with pytest.raises(KeyError):
+        observado.recomendar("ausente", [], 5)
+    logs = [json.loads(linha) for linha in saida.getvalue().splitlines()]
+    assert [linha["estado"] for linha in logs] == ["ok", "erro"]
+    assert "secreta" not in saida.getvalue()
 
 
 def test_dominio_nao_importa_http_sql_logging_ou_acervo():
