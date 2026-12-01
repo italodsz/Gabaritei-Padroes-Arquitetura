@@ -2,12 +2,14 @@
 
 import hashlib
 import json
+import logging
 import re
 import unicodedata
 
 from .common import ROOT, finite
 from .recomendacao.adaptador import AdaptadorAcervo
 from .recomendacao.api import SelecionarSugestoes
+from .recomendacao.observabilidade import SugestoesObservadas
 
 DATASET_SHA256 = "6b1d2ec687cd2e165bcb56ffe45f526bfeae7bac910212b837ad4925cdc5396f"
 CATALOGO_SHA256 = "c754d4a3a96375849a3954501f2f162aadd0b1da080b4c469639cb9604204fcb"
@@ -140,7 +142,9 @@ class Acervo:
             years=sorted({q["year"] for q in self.questions}, reverse=True),
         )
         adaptador = AdaptadorAcervo(self.catalogo, self.by_id)
-        self._sugestoes = SelecionarSugestoes(adaptador, adaptador)
+        self._sugestoes = SugestoesObservadas(
+            SelecionarSugestoes(adaptador, adaptador), logging.getLogger("uvicorn.error")
+        )
         if mostrar_imagens:
             from .media import Midia
 
