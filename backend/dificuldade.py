@@ -14,6 +14,7 @@ from . import tri
 from .common import ROOT, ApiError, body, finite, js_number, js_round, reply
 from .contas import exigir_dev, usuario_atual
 from .db import transacao
+from .recomendacao.api import OrdemCatalogo, OrdemTRI
 
 _CONFIG_BYTES = (ROOT / "backend/config/dificuldade_v1.json").read_bytes()
 CONFIG = json.loads(_CONFIG_BYTES)
@@ -279,8 +280,8 @@ class Dificuldade:
             if not isinstance(referencia, str) or referencia not in self.acervo.catalogo["questoes"]:
                 raise ApiError(404, "Questão de referência não encontrada.")
             ids = self.acervo.recommendations(referencia, fora, 50)
-            if usar:
-                ids = tri.ordenar_semelhantes(ids, chance_de, meta, CONFIG)
+            ordem = OrdemTRI(chance_de, meta, CONFIG) if usar else OrdemCatalogo()
+            ids = ordem.ordenar(ids)
         else:
             if modo == "conjunto":
                 candidatos = dados.get("ids")
