@@ -1,0 +1,178 @@
+[
+  {
+    "id": "G001",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 41,
+    "fim": 54,
+    "lang": "python",
+    "trecho": "class SelecionarSugestoes:\n    def __init__(self, fonte: FonteSugestoes, familias: Familias):\n        self._fonte = fonte\n        self._familias = familias\n\n    def recomendar(self, referencia: str, excluir: Iterable[str], limite: int) -> list[str]:\n        excluidas = set(excluir)\n        # Bloqueia a família inteira para evitar clones ou variações da mesma questão já vista.\n        familias = {f for questao in excluidas if (f := self._familias.familia(questao))}\n        return [\n            questao\n            for questao in self._fonte.candidatas(referencia)\n            if questao not in excluidas and self._familias.familia(questao) not in familias\n        ][:limite]"
+  },
+  {
+    "id": "G002",
+    "arquivo": "tests/test_arquitetura_recomendacao.py",
+    "inicio": 19,
+    "fim": 33,
+    "lang": "python",
+    "trecho": "def test_equivalencia_em_todas_as_referencias_do_catalogo():\n    acervo = Acervo(mostrar_imagens=False)\n    for referencia in acervo.ids:\n        candidatas = acervo.catalogo[\"recomendacoes\"][referencia]\n        for excluir in ([], candidatas[:2], [referencia, \"inexistente\"]):\n            familias = {\n                acervo.by_id[i][\"familyId\"]\n                for i in excluir\n                if i in acervo.by_id and acervo.by_id[i][\"familyId\"]\n            }\n            legado = [\n                i for i in candidatas if i not in set(excluir) and acervo.by_id[i][\"familyId\"] not in familias\n            ]\n            for limite in (0, 1, 5, 50):\n                assert acervo.recommendations(referencia, excluir, limite) == legado[:limite]"
+  },
+  {
+    "id": "G003",
+    "arquivo": "backend/recomendacao/adaptador.py",
+    "inicio": 6,
+    "fim": 17,
+    "lang": "python",
+    "trecho": "class AdaptadorAcervo:\n    def __init__(self, catalogo: Mapping, questoes: Mapping):\n        self._catalogo = catalogo\n        self._questoes = questoes\n\n    def candidatas(self, referencia: str) -> Sequence[str]:\n        # Mantém intacta a ordem semântica pré-calculada no catálogo congelado (ADR 0002).\n        return self._catalogo[\"recomendacoes\"][referencia]\n\n    def familia(self, questao_id: str) -> str | None:\n        questao = self._questoes.get(questao_id)\n        return questao[\"familyId\"] if questao is not None else None"
+  },
+  {
+    "id": "G004",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 31,
+    "fim": 38,
+    "lang": "python",
+    "trecho": "@dataclass(frozen=True)\nclass OrdemTRI:\n    chance_de: Callable[[str], float | None]\n    alvo: float\n    config: dict\n\n    def ordenar(self, ids: Sequence[str]) -> list[str]:\n        return tri.ordenar_semelhantes(ids, self.chance_de, self.alvo, self.config)"
+  },
+  {
+    "id": "G005",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 46,
+    "fim": 54,
+    "lang": "python",
+    "trecho": "    def recomendar(self, referencia: str, excluir: Iterable[str], limite: int) -> list[str]:\n        excluidas = set(excluir)\n        # Bloqueia a família inteira para evitar clones ou variações da mesma questão já vista.\n        familias = {f for questao in excluidas if (f := self._familias.familia(questao))}\n        return [\n            questao\n            for questao in self._fonte.candidatas(referencia)\n            if questao not in excluidas and self._familias.familia(questao) not in familias\n        ][:limite]"
+  },
+  {
+    "id": "G006",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 22,
+    "fim": 23,
+    "lang": "python",
+    "trecho": "class Ordenacao(Protocol):\n    def ordenar(self, ids: Sequence[str]) -> list[str]: ..."
+  },
+  {
+    "id": "G007",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 26,
+    "fim": 28,
+    "lang": "python",
+    "trecho": "class OrdemCatalogo:\n    def ordenar(self, ids: Sequence[str]) -> list[str]:\n        return list(ids)"
+  },
+  {
+    "id": "G008",
+    "arquivo": "backend/dificuldade.py",
+    "inicio": 282,
+    "fim": 284,
+    "lang": "python",
+    "trecho": "            ids = self.acervo.recommendations(referencia, fora, 50)\n            ordem = OrdemTRI(chance_de, meta, CONFIG) if usar else OrdemCatalogo()\n            ids = ordem.ordenar(ids)"
+  },
+  {
+    "id": "G009",
+    "arquivo": "tests/test_arquitetura_recomendacao.py",
+    "inicio": 56,
+    "fim": 63,
+    "lang": "python",
+    "trecho": "def test_substituicao_das_estrategias_preserva_contrato_e_entrada():\n    ids = [\"a\", \"b\", \"c\"]\n    for estrategia in (OrdemCatalogo(), OrdemTRI(lambda _: None, 0.75, CONFIG)):\n        resultado = estrategia.ordenar(ids)\n        assert sorted(resultado) == sorted(ids)\n        assert ids == [\"a\", \"b\", \"c\"]\n        assert isinstance(resultado, list)\n        assert estrategia.ordenar([]) == []"
+  },
+  {
+    "id": "G010",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 10,
+    "fim": 11,
+    "lang": "python",
+    "trecho": "class FonteSugestoes(Protocol):\n    def candidatas(self, referencia: str) -> Sequence[str]: ..."
+  },
+  {
+    "id": "G011",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 14,
+    "fim": 15,
+    "lang": "python",
+    "trecho": "class Familias(Protocol):\n    def familia(self, questao_id: str) -> str | None: ..."
+  },
+  {
+    "id": "G012",
+    "arquivo": "tests/test_arquitetura_recomendacao.py",
+    "inicio": 84,
+    "fim": 97,
+    "lang": "python",
+    "trecho": "def test_dominio_nao_importa_http_sql_logging_ou_acervo():\n    caminho = Path(__file__).resolve().parents[1] / \"backend/recomendacao/api.py\"\n    arvore = ast.parse(caminho.read_text(encoding=\"utf-8\"))\n    imports = []\n    for no in ast.walk(arvore):\n        if isinstance(no, ast.Import):\n            imports.extend(alias.name for alias in no.names)\n        elif isinstance(no, ast.ImportFrom):\n            imports.append(no.module or \"\")\n    assert not any(\n        termo in nome\n        for nome in imports\n        for termo in (\"fastapi\", \"sqlalchemy\", \"sqlite\", \"logging\", \"acervo\", \"observabilidade\")\n    )"
+  },
+  {
+    "id": "G013",
+    "arquivo": "backend/tri.py",
+    "inicio": 254,
+    "fim": 256,
+    "lang": "python",
+    "trecho": "        for evento, logit in zip(eventos, logits):\n            p = _sigmoid(logit + delta)\n            g += evento[\"y\"] - p"
+  },
+  {
+    "id": "G014",
+    "arquivo": "backend/recomendacao/observabilidade.py",
+    "inicio": 11,
+    "fim": 34,
+    "lang": "python",
+    "trecho": "class SugestoesObservadas:\n    def __init__(self, destino: Sugestoes, logger: logging.Logger):\n        self._destino = destino\n        self._logger = logger\n\n    def recomendar(self, referencia: str, excluir: Iterable[str], limite: int) -> list[str]:\n        inicio = perf_counter()\n        estado, quantidade = \"erro\", None\n        try:\n            resultado = self._destino.recomendar(referencia, excluir, limite)\n            estado, quantidade = \"ok\", len(resultado)\n            return resultado\n        finally:\n            # Emite apenas métricas agregadas, omitindo IDs de usuário/questão por privacidade (ADR 0005).\n            self._logger.info(\n                json.dumps(\n                    {\n                        \"operacao\": \"selecionar_sugestoes\",\n                        \"estado\": estado,\n                        \"quantidade\": quantidade,\n                        \"duracao_ms\": round((perf_counter() - inicio) * 1000, 3),\n                    }\n                )\n            )"
+  },
+  {
+    "id": "G015",
+    "arquivo": "pyproject.toml",
+    "inicio": 9,
+    "fim": 11,
+    "lang": "toml",
+    "trecho": "[tool.ruff.lint.per-file-ignores]\n# O diagnóstico precisa registrar o diretório do recomendador antes de importar seus módulos.\n\"backend/recomendador_debug.py\" = [\"E402\"]"
+  },
+  {
+    "id": "G016",
+    "arquivo": "backend/app.py",
+    "inicio": 82,
+    "fim": 84,
+    "lang": "python",
+    "trecho": "    @app.exception_handler(ApiError)\n    async def erro_api(request, exc):\n        return reply(dict(error=str(exc), **exc.extra), exc.status)"
+  },
+  {
+    "id": "G017",
+    "arquivo": "backend/dificuldade.py",
+    "inicio": 233,
+    "fim": 234,
+    "lang": "python",
+    "trecho": "        if modo not in MODOS:\n            raise ApiError(400, f\"modo deve ser um de: {', '.join(MODOS)}.\")"
+  },
+  {
+    "id": "G018",
+    "arquivo": "backend/acervo.py",
+    "inicio": 144,
+    "fim": 147,
+    "lang": "python",
+    "trecho": "        adaptador = AdaptadorAcervo(self.catalogo, self.by_id)\n        self._sugestoes = SugestoesObservadas(\n            SelecionarSugestoes(adaptador, adaptador), logging.getLogger(\"uvicorn.error\")\n        )"
+  },
+  {
+    "id": "G019",
+    "arquivo": "backend/acervo.py",
+    "inicio": 226,
+    "fim": 227,
+    "lang": "python",
+    "trecho": "    def recommendations(self, id_, excluir, limite):\n        return self._sugestoes.recomendar(id_, excluir, limite)"
+  },
+  {
+    "id": "G020",
+    "arquivo": "backend/app.py",
+    "inicio": 64,
+    "fim": 68,
+    "lang": "python",
+    "trecho": "    app = FastAPI(title=\"Gabaritei\", lifespan=lifespan)\n    app.include_router(rotas_conta)\n    app.include_router(rotas_dificuldade)\n    app.include_router(rotas_dev)\n    app.include_router(rotas_media)"
+  },
+  {
+    "id": "G021",
+    "arquivo": "backend/app.py",
+    "inicio": 97,
+    "fim": 100,
+    "lang": "python",
+    "trecho": "    @app.get(\"/api/health\")\n    def health(request: Request):\n        info = request.app.state.acervo.info\n        return reply({\"status\": \"ok\", **info, \"database\": \"sqlite\"})"
+  },
+  {
+    "id": "G022",
+    "arquivo": "backend/recomendacao/api.py",
+    "inicio": 18,
+    "fim": 19,
+    "lang": "python",
+    "trecho": "class Sugestoes(Protocol):\n    def recomendar(self, referencia: str, excluir: Iterable[str], limite: int) -> list[str]: ..."
+  }
+]

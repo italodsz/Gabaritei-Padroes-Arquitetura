@@ -1,0 +1,27 @@
+classDiagram
+    class FonteSugestoes {
+      <<interface>>
+      candidatas(referencia: str) Sequence~str~
+    }
+    class Familias {
+      <<interface>>
+      familia(questao_id: str) str | None
+    }
+    class AdaptadorAcervo {
+      -catalogo: Mapping
+      -questoes: Mapping
+      candidatas(referencia: str) Sequence~str~
+      familia(questao_id: str) str | None
+    }
+    class Acervo {
+      catalogo: dict
+      by_id: dict
+    }
+    class SelecionarSugestoes {
+      recomendar(referencia, excluir, limite) list~str~
+    }
+    AdaptadorAcervo ..|> FonteSugestoes
+    AdaptadorAcervo ..|> Familias
+    AdaptadorAcervo --> Acervo : adapta dicionários catalogo/by_id
+    SelecionarSugestoes --> FonteSugestoes
+    SelecionarSugestoes --> Familias

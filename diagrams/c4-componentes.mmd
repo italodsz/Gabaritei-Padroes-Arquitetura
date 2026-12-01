@@ -1,0 +1,28 @@
+flowchart TB
+    web["Aplicação Web (Navegador)"]
+    subgraph backend["API Python: FastAPI / Uvicorn (unidade de implantação)"]
+        http["Rotas HTTP e Middleware (app.py)"]
+        contas["Contas e Sessão (contas.py, auth.py)"]
+        dif["Aplicação TRI e Recomendação (dificuldade.py)"]
+        rec["Núcleo de Seleção e Ordenação (recomendacao/api.py, tri.py)"]
+        obs["Observabilidade de Seleção (recomendacao/observabilidade.py)"]
+        adp["Acervo e Adaptador (acervo.py, recomendacao/adaptador.py)"]
+        rep["Repositório SQL (repositorio.py, db.py)"]
+    end
+    db[("Banco SQLite")]
+    arq[("Dataset, Catálogo e Mídia")]
+    logs["Saída de Logs (uvicorn.error)"]
+    web -->|"chamada"| http
+    http -->|"chamada"| contas
+    http -->|"chamada"| dif
+    dif -->|"chamada"| adp
+    dif -->|"chamada"| rec
+    adp -->|"chamada"| obs
+    obs -->|"chamada"| rec
+    rec -->|"chamada"| adp
+    obs -->|"fluxo"| logs
+    contas -->|"chamada"| rep
+    dif -->|"chamada"| rep
+    rep -->|"chamada"| db
+    adp -->|"arquivo"| arq
+    style backend fill:#ffffff,stroke:#444444,stroke-dasharray: 6 4

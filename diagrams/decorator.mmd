@@ -1,0 +1,16 @@
+classDiagram
+    class Sugestoes {
+      <<interface>>
+      recomendar(referencia, excluir, limite) list~str~
+    }
+    class SelecionarSugestoes {
+      recomendar(referencia, excluir, limite) list~str~
+    }
+    class SugestoesObservadas {
+      -destino: Sugestoes
+      -logger: Logger
+      recomendar(referencia, excluir, limite) list~str~
+    }
+    SelecionarSugestoes ..|> Sugestoes
+    SugestoesObservadas ..|> Sugestoes
+    SugestoesObservadas o--> Sugestoes : delega e registra log JSON

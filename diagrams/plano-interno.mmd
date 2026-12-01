@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph front["Apresentação (Navegador)"]
+        UI["frontend/*.js, index.html, CSS"]
+    end
+    subgraph unidade["Aplicação Python: FastAPI (unidade de implantação)"]
+        HTTP["Apresentação HTTP: backend/app.py"]
+        APP["Aplicação / Casos de uso: dificuldade.py, contas.py, auth.py"]
+        DOM["Domínio e Portas: recomendacao/api.py, tri.py"]
+        OBS["Observabilidade (Decorator): recomendacao/observabilidade.py"]
+        ADP["Adaptadores e Fachada: acervo.py, recomendacao/adaptador.py"]
+        PER["Persistência: db.py, repositorio.py, migracoes/*.sql"]
+    end
+    UI -->|"chamada: HTTP JSON"| HTTP
+    HTTP -->|"chamada"| APP
+    APP -->|"chamada: Ordenacao"| DOM
+    APP -->|"chamada: recommendations"| ADP
+    ADP -->|"chamada: Sugestoes"| OBS
+    OBS -->|"chamada: Sugestoes"| DOM
+    DOM -->|"chamada: FonteSugestoes / Familias"| ADP
+    APP -->|"chamada"| PER
+    style unidade fill:#ffffff,stroke:#444444,stroke-dasharray: 6 4

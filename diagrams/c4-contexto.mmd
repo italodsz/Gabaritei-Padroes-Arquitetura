@@ -1,0 +1,10 @@
+C4Context
+    title Nível 1 (contexto) do Gabaritei
+    Person(aluno, "Estudante ENEM", "Pratica questões, faz simulados e acompanha proficiência TRI")
+    Person(dev, "Desenvolvedor autorizado", "Inspeciona escores e calibração pelo modo dev")
+    System(gabaritei, "Gabaritei", "Plataforma de prática adaptativa para o ENEM com recomendação semântica e TRI")
+    System_Ext(inep, "Microdados e provas oficiais do INEP", "Fonte offline usada para curadoria do acervo e índices versionados")
+    Rel(aluno, gabaritei, "Pratica questões e consulta progresso", "HTTPS / chamada")
+    Rel(dev, gabaritei, "Consulta diagnóstico do recomendador", "HTTPS / chamada")
+    Rel(inep, gabaritei, "Fornece base curada e catálogo offline", "arquivo")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
