@@ -3,9 +3,13 @@
 import ast
 from pathlib import Path
 
+import pytest
+
+from backend import tri
 from backend.acervo import Acervo
+from backend.dificuldade import CONFIG
 from backend.recomendacao.adaptador import AdaptadorAcervo
-from backend.recomendacao.api import SelecionarSugestoes
+from backend.recomendacao.api import OrdemCatalogo, OrdemTRI, SelecionarSugestoes
 
 
 def test_equivalencia_em_todas_as_referencias_do_catalogo():
@@ -33,6 +37,26 @@ def test_familia_excluida_e_ordem_preservada():
     servico = SelecionarSugestoes(adaptador, adaptador)
     assert servico.recomendar("ref", ["a"], 5) == ["c"]
     assert servico.recomendar("ref", [], 2) == ["a", "b"]
+
+
+@pytest.mark.parametrize("alvo", [0.65, 0.75, 0.85])
+def test_estrategia_tri_delega_sem_alterar_resultado(alvo):
+    ids = [str(i) for i in range(35)]
+    chances = {i: None if int(i) % 7 == 0 else 0.1 + (int(i) % 9) / 10 for i in ids}
+    assert OrdemTRI(chances.get, alvo, CONFIG).ordenar(ids) == tri.ordenar_semelhantes(
+        ids, chances.get, alvo, CONFIG
+    )
+    assert OrdemCatalogo().ordenar(ids) == ids
+
+
+def test_substituicao_das_estrategias_preserva_contrato_e_entrada():
+    ids = ["a", "b", "c"]
+    for estrategia in (OrdemCatalogo(), OrdemTRI(lambda _: None, 0.75, CONFIG)):
+        resultado = estrategia.ordenar(ids)
+        assert sorted(resultado) == sorted(ids)
+        assert ids == ["a", "b", "c"]
+        assert isinstance(resultado, list)
+        assert estrategia.ordenar([]) == []
 
 
 def test_dominio_nao_importa_http_sql_logging_ou_acervo():

@@ -1,7 +1,10 @@
-"""Contratos e caso de uso da seleção, sem HTTP, SQL ou arquivos."""
+"""Casos de uso e estratégias de ordenação, sem HTTP, SQL ou arquivos."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from typing import Protocol
+
+from backend import tri
 
 
 class FonteSugestoes(Protocol):
@@ -14,6 +17,25 @@ class Familias(Protocol):
 
 class Sugestoes(Protocol):
     def recomendar(self, referencia: str, excluir: Iterable[str], limite: int) -> list[str]: ...
+
+
+class Ordenacao(Protocol):
+    def ordenar(self, ids: Sequence[str]) -> list[str]: ...
+
+
+class OrdemCatalogo:
+    def ordenar(self, ids: Sequence[str]) -> list[str]:
+        return list(ids)
+
+
+@dataclass(frozen=True)
+class OrdemTRI:
+    chance_de: Callable[[str], float | None]
+    alvo: float
+    config: dict
+
+    def ordenar(self, ids: Sequence[str]) -> list[str]:
+        return tri.ordenar_semelhantes(ids, self.chance_de, self.alvo, self.config)
 
 
 class SelecionarSugestoes:
